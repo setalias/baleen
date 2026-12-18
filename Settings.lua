@@ -38,16 +38,39 @@ local function WordList(page, key, enabled)
 		end)
 		r.remove:SetHeight(20)
 		r.remove:SetPoint("RIGHT", -6, 0)
-		-- Exact word or part of a word: a click swaps it.
-		r.how = Kit.FlatButton(r, L["Exact word"], 130, function()
-			if r.value then
-				local list = ns.db[key]
-				list[r.value] = (list[r.value] == "part") and true or "part"
-				page.window:Refresh()
+		-- "Exact match" and "Contains" as plain words in the middle of the row: the one in use
+		-- white, the other grey. A click picks one.
+		local function Choice(text, value)
+			local b = CreateFrame("Button", nil, r)
+			b.fs = Kit.Text(b, 11, C.dim)
+			b.fs:SetPoint("CENTER")
+			b.fs:SetText(text)
+			local w = b.fs:GetStringWidth()
+			b:SetSize((type(w) == "number" and w or 60) + 12, 20)
+			b:SetScript("OnClick", function()
+				if r.value then
+					ns.db[key][r.value] = value
+					page.window:Refresh()
+				end
+			end)
+			b:SetScript("OnEnter", function()
+				if not b.on then
+					b.fs:SetTextColor(0.85, 0.85, 0.85)
+				end
+			end)
+			b:SetScript("OnLeave", function()
+				b.Paint()
+			end)
+			function b.Paint()
+				local c = b.on and { 1, 1, 1 } or C.dim
+				b.fs:SetTextColor(c[1], c[2], c[3])
 			end
-		end)
-		r.how:SetHeight(20)
-		r.how:SetPoint("RIGHT", r.remove, "LEFT", -6, 0)
+			return b
+		end
+		r.exact = Choice(L["Exact match"], true)
+		r.part = Choice(L["Contains"], "part")
+		r.exact:SetPoint("RIGHT", r, "CENTER", -4, 0)
+		r.part:SetPoint("LEFT", r, "CENTER", 4, 0)
 		rows[i] = r
 		return r
 	end
@@ -72,11 +95,14 @@ local function WordList(page, key, enabled)
 				r.value = w
 				r.word:SetText(Kit.EscapeText(w))
 				local part = ns.db[key][w] == "part"
-				r.how.label:SetText(part and L["Part of a word"] or L["Exact word"])
+				r.exact.on, r.part.on = not part, part
+				r.exact.Paint()
+				r.part.Paint()
 				local active = not enabled or enabled()
 				r:SetAlpha(active and 1 or 0.4)
 				r.remove:SetEnabled(active)
-				r.how:SetEnabled(active)
+				r.exact:SetEnabled(active)
+				r.part:SetEnabled(active)
 			end
 			for i = #words + 1, #rows do
 				rows[i]:Hide()
