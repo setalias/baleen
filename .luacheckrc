@@ -21,6 +21,7 @@ read_globals = {
 	"CreateFrame",
 	"DEFAULT_CHAT_FRAME",
 	"GetGeneralPlaystyleString",
+	"GetMaxPlayerLevel",
 	"GetTime",
 	"LFGBrowseFrame",
 	"LFGBrowseFrameActivityDropdown",

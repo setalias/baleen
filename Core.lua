@@ -47,6 +47,9 @@ local DEFAULTS = {
 	repeats = false, -- hide the same message from the same player again within 2 minutes
 	groupsOn = true, -- the group finder filter's power button
 	hideStyles = {}, -- [playstyle value] = true: hidden in the group finder
+	hideClasses = {}, -- [class file name] = true: listings by this class hidden (a group's leader, or the player)
+	minLevel = 0, -- listings below this level hidden (0 = any; a group's leader, or the player)
+	maxLevel = 0, -- listings above this level hidden (0 = any)
 	rememberSearch = true, -- put the last category and activities back and search when the window opens
 	lastCategory = 0,
 	lastActivities = {}, -- activity IDs picked in the group finder's second dropdown

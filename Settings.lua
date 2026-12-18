@@ -243,7 +243,7 @@ local function BuildChat(page)
 end
 
 local function BuildGroups(page)
-	page:Section(L["Show these groups"], L["by playstyle"])
+	page:Section(L["Playstyle"])
 	local status = page:Text("", 12, Kit.COLORS.text)
 	page:Add({
 		refresh = function()
@@ -262,10 +262,32 @@ local function BuildGroups(page)
 			ns.Groups.Changed()
 		end)
 	end
-	page:Buttons({ { L["Show all"], 110, function()
-		wipe(ns.db.hideStyles)
+	page:Section(L["Class"], L["the player, or a group's leader"])
+	for _, class in ipairs(ns.Groups.CLASSES) do
+		page:Check(ns.Groups.ClassLabel(class), nil, function()
+			return not ns.db.hideClasses[class]
+		end, function(v)
+			ns.db.hideClasses[class] = (not v) or nil
+			ns.Groups.Changed()
+		end)
+	end
+	page:Section(L["Level"], L["the player, or a group's leader"])
+	local function Any(v)
+		return v > 0 and tostring(v) or L["Any"]
+	end
+	page:Slider(L["Lowest level"], nil, 0, ns.Groups.MaxLevel(), 1, function()
+		return ns.db.minLevel or 0
+	end, function(v)
+		ns.db.minLevel = v
 		ns.Groups.Changed()
-	end } })
+	end, Any)
+	page:Slider(L["Highest level"], nil, 0, ns.Groups.MaxLevel(), 1, function()
+		return ns.db.maxLevel or 0
+	end, function(v)
+		ns.db.maxLevel = v
+		ns.Groups.Changed()
+	end, Any)
+	page:Buttons({ { L["Show all"], 110, ns.Groups.ShowAll } })
 	page:Section(L["Search"])
 	page:Check(L["Remember my search"], L["Opens on the same category and dungeons, and searches right away."],
 		function()

@@ -466,7 +466,11 @@ local function Install(state)
 	local styles = { "Learning", "Relaxed", "Competitive", "Carry Offered" }
 	_G.GetGeneralPlaystyleString = function(v) return styles[v] or "" end
 	Mock.results = state.results or {}
-	_G.C_LFGList = { GetSearchResultInfo = function(id) return Mock.results[id] end }
+	_G.C_LFGList = {
+		GetSearchResultInfo = function(id) return Mock.results[id] end,
+		GetSearchResultLeaderInfo = function(id) return Mock.results[id] and Mock.results[id].leader end,
+		GetSearchResultPlayerInfo = function(id) return Mock.results[id] and Mock.results[id].leader end,
+	}
 	_G.LFGBrowseUtil_SortSearchResults = function() end
 end
 

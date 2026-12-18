@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Group finder: hide listings by class and by level range (the player, or a group's leader), from the Filter button or settings.
+
 ## 0.2.0
 
 - The other addons' icons at the foot of the settings menu no longer run past its edge when you have many of them: they wrap into rows, with the version on its own line.

@@ -168,6 +168,34 @@ test("guild recruitment: tag or two words, off by default, beats trade talk", fu
 	eq(Chat("CHAT_MSG_CHANNEL", "anyone know a good guild? buying linen 1g", nil, nil, 64), false, "one word stays")
 end)
 
+test("group finder: class and level filters, unknown kept, Show all clears", function()
+	local s = Mock.DefaultState()
+	s.results = {
+		[1] = { generalPlaystyle = 1, numMembers = 1, leader = { classFilename = "MAGE", level = 60 } },
+		[2] = { generalPlaystyle = 1, numMembers = 3, leader = { classFilename = "PRIEST", level = 40 } },
+		[3] = { generalPlaystyle = 1, numMembers = 2, leader = { classFilename = "WARRIOR", level = 58 } },
+		[4] = { generalPlaystyle = 1, numMembers = 2 },
+	}
+	local ns = Mock.Login(s)
+	ns.db.hideClasses.MAGE = true
+	ns.db.minLevel = 50
+	local results = { 1, 2, 3, 4 }
+	ns.Groups.Filter(results)
+	eq(#results, 2, "mage and level 40 hidden")
+	eq(results[1], 3, "warrior 58 kept")
+	eq(results[2], 4, "unknown kept")
+	ns.db.maxLevel = 55
+	results = { 1, 2, 3, 4 }
+	ns.Groups.Filter(results)
+	eq(#results, 1, "58 above 55 hidden")
+	ns.Groups.ShowAll()
+	results = { 1, 2, 3, 4 }
+	ns.Groups.Filter(results)
+	eq(#results, 4, "show all")
+	ns.Settings.Open("groups")
+	assert(not ns.lastError, tostring(ns.lastError))
+end)
+
 test("Filter button in the group finder, in step with the settings", function()
 	local s = Mock.DefaultState()
 	s.results = { [10] = { generalPlaystyle = 4 }, [11] = { generalPlaystyle = 2 } }
