@@ -1,0 +1,320 @@
+-- Baleen's settings window (the kit's) and its minimap button.
+-- Pages: Chat (words, channels, hidden messages, minimap) and Group finder (playstyles).
+
+local _, ns = ...
+local L = ns.L
+local Kit = LibStub("ForeverKit-1")
+
+local Settings = {}
+ns.Settings = Settings
+
+local win
+
+-- The part of media/banner.tga (1024x256) the art uses; cut by ForeverKit's tools/make-banner.py.
+local BANNER_W, BANNER_H = 926, 256
+
+-- ----------------------------------------------------------------- the word list
+
+-- Every hidden word as a row with a Remove button. Kit rows and buttons, no Blizzard menus.
+local function WordList(page)
+	local C = Kit.COLORS
+	local rows, words = {}, {}
+	local function Row(i)
+		if rows[i] then
+			return rows[i]
+		end
+		local r = CreateFrame("Frame", nil, page.content)
+		r:SetHeight(26)
+		Kit.Tex(r, C.row):SetAllPoints()
+		r.word = Kit.Text(r, 13, C.text)
+		r.word:SetPoint("LEFT", 12, 0)
+		r.remove = Kit.FlatButton(r, L["Remove"], 76, function()
+			if r.value then
+				ns.db.words[r.value] = nil
+				page.window:Refresh()
+			end
+		end)
+		r.remove:SetHeight(20)
+		r.remove:SetPoint("RIGHT", -6, 0)
+		rows[i] = r
+		return r
+	end
+	page:Add({
+		refresh = function()
+			wipe(words)
+			for w in pairs(ns.db.words) do
+				words[#words + 1] = w
+			end
+			table.sort(words)
+			for i, w in ipairs(words) do
+				local r = Row(i)
+				r.value = w
+				r.word:SetText(Kit.EscapeText(w))
+			end
+			for i = #words + 1, #rows do
+				rows[i]:Hide()
+				rows[i].value = nil
+			end
+		end,
+		place = function(y)
+			for i = 1, #words do
+				local r = rows[i]
+				r:ClearAllPoints()
+				r:SetPoint("TOPLEFT", 0, -y)
+				r:SetPoint("TOPRIGHT", 0, -y)
+				r:Show()
+				y = y + 28
+			end
+			return y + 4
+		end,
+	})
+end
+
+-- ----------------------------------------------------------------- pages
+
+local CHANNELS = {
+	{ "trade", L["Trade"] },
+	{ "general", L["General"] },
+	{ "lfg", L["LookingForGroup"] },
+	{ "services", L["Services"] },
+	{ "defense", L["LocalDefense"] },
+	{ "other", L["Other channels (custom and world)"] },
+	{ "say", L["Say"] },
+	{ "yell", L["Yell"] },
+}
+
+local function BuildChat(page)
+	page:Section(L["Hidden messages"])
+	local count = page:Text("", 12, Kit.COLORS.text)
+	page:Add({
+		refresh = function()
+			count.fs:SetText(L["Hidden since you logged in: %d"]:format(ns.Chat.hiddenCount))
+		end,
+		place = function(y)
+			return y
+		end,
+	})
+	page:Buttons({ { L["Show hidden messages"], 190, function()
+		ns.Chat.ShowHidden()
+	end } })
+
+	page:Section(L["Words to hide"], L["whole words, any case"])
+	page:Edit(L["Add a word"], L["Type it and press Enter."], function()
+		return ""
+	end, function(text)
+		local w = ns.Chat.CleanWord(text)
+		if w ~= "" then
+			ns.db.words[w] = true
+			page.window:Refresh()
+		end
+	end, 170, 40)
+	WordList(page)
+	page:Buttons({
+		{ L["Add the starter words"], 180, function()
+			for _, w in ipairs(ns.STARTER_WORDS) do
+				ns.db.words[w] = true
+			end
+			page.window:Refresh()
+		end },
+	})
+	page:Check(L["Catch spaced spellings"], L["Also hides \"W T S\", \"w.t.s\" and \"w-t-s\"."], function()
+		return ns.db.spaced == true
+	end, function(v)
+		ns.db.spaced = v and true or false
+	end)
+	page:Check(L["Hide repeated messages"], L["The same message from the same player again within 2 minutes."],
+		function()
+			return ns.db.repeats == true
+		end, function(v)
+			ns.db.repeats = v and true or false
+		end)
+
+	page:Section(L["Channels"], L["where words are hidden"])
+	for _, c in ipairs(CHANNELS) do
+		local kind = c[1]
+		page:Check(c[2], nil, function()
+			return ns.Chat.ChannelOn(kind)
+		end, function(v)
+			ns.db.channels[kind] = v and true or false
+		end)
+	end
+
+	page:Section(L["Minimap"])
+	page:Check(L["Show the minimap button"], nil, function()
+		return not ns.db.minimapHide
+	end, function(v)
+		ns.db.minimapHide = not v
+		Settings.UpdateMinimap()
+	end)
+	page:Check(L["Swap the minimap button's clicks"], nil, function()
+		return ns.db.minimapSwap == true
+	end, function(v)
+		ns.db.minimapSwap = v and true or false
+	end)
+end
+
+local function BuildGroups(page)
+	page:Section(L["Show these groups"], L["by playstyle"])
+	local status = page:Text("", 12, Kit.COLORS.text)
+	page:Add({
+		refresh = function()
+			status.fs:SetText(L["Hidden in the last search: %d"]:format(ns.Groups.hidden))
+		end,
+		place = function(y)
+			return y
+		end,
+	})
+	for _, s in ipairs(ns.Groups.Styles()) do
+		local value = s.value
+		page:Check(s.label, nil, function()
+			return not ns.Groups.IsHidden(value)
+		end, function(v)
+			ns.db.hideStyles[value] = (not v) or nil
+			ns.Groups.Changed()
+		end)
+	end
+	page:Buttons({ { L["Show all"], 110, function()
+		wipe(ns.db.hideStyles)
+		ns.Groups.Changed()
+	end } })
+	page:Section(L["Search"])
+	page:Check(L["Remember my search"], L["Opens on the same category and dungeons, and searches right away."],
+		function()
+			return ns.db.rememberSearch ~= false
+		end, function(v)
+			ns.db.rememberSearch = v and true or false
+		end)
+	page:Section(L["Your listing"])
+	page:Check(L["Remember my listing"], L["Fills in your last dungeons, playstyle, voice chat and roles."],
+		function()
+			return ns.db.rememberListing ~= false
+		end, function(v)
+			ns.db.rememberListing = v and true or false
+		end)
+	page:Check(L["Fill in my group note too"], nil, function()
+		return ns.db.rememberNote ~= false
+	end, function(v)
+		ns.db.rememberNote = v and true or false
+	end, function()
+		return ns.db.rememberListing ~= false
+	end)
+end
+
+local function Pages()
+	return {
+		{ group = "Baleen" }, -- the window's own heading, not shown
+		{ key = "chat", label = L["Chat"], subtitle = L["Hide channel messages with words you pick."], build = BuildChat,
+			power = {
+				get = function()
+					return ns.db.chatOn ~= false
+				end,
+				set = function(on)
+					ns.db.chatOn = on and true or false
+				end,
+			} },
+		{ key = "groups", label = L["Group finder"], subtitle = L["Hide listings by playstyle in Looking For Group."],
+			build = BuildGroups,
+			tick = function(page)
+				page:Refresh()
+			end,
+			power = {
+				get = function()
+					return ns.db.groupsOn ~= false
+				end,
+				set = function(on)
+					ns.db.groupsOn = on and true or false
+					ns.Groups.Changed()
+				end,
+			} },
+	}
+end
+
+-- ----------------------------------------------------------------- the window
+
+function Settings.Window()
+	if not win then
+		win = Kit.NewSettings({
+			name = "BaleenSettings",
+			db = function()
+				return ns.db
+			end,
+			defaults = ns.DEFAULTS,
+			onReset = function()
+				ns.Groups.Refresh()
+			end,
+			header = { texture = ns.MEDIA .. "banner", width = BANNER_W, height = BANNER_H, texWidth = 1024,
+				texHeight = 256 },
+			pages = Pages(),
+			onError = ns.Fault,
+			version = Kit.Version(ns.ADDON),
+			suite = "Baleen",
+		})
+		Settings.pages = win.pages -- for tests
+	end
+	return win
+end
+
+function Settings.Open(key)
+	Settings.Window():Open(key)
+end
+
+function Settings.IsShown()
+	return win ~= nil and win:IsShown()
+end
+
+function Settings.Toggle()
+	if Settings.IsShown() then
+		win:Close()
+	else
+		Settings.Open()
+	end
+end
+
+-- Reloads the open page (after a slash command changed something).
+function Settings.Refresh()
+	if win and win:IsShown() then
+		win:Refresh()
+	end
+end
+
+-- ----------------------------------------------------------------- minimap button
+
+local function FillTooltip(tooltip)
+	tooltip:AddLine("Baleen")
+	tooltip:AddLine(L["Hidden since you logged in: %d"]:format(ns.Chat.hiddenCount), 1, 1, 1)
+	local swap = ns.db.minimapSwap == true
+	tooltip:AddLine(swap and L["Left-click: hidden messages"] or L["Left-click: settings"], 0.7, 0.7, 0.7)
+	tooltip:AddLine(swap and L["Right-click: settings"] or L["Right-click: hidden messages"], 0.7, 0.7, 0.7)
+end
+
+function Settings.Click(button)
+	if (button == "RightButton") ~= (ns.db.minimapSwap == true) then
+		ns.Chat.ShowHidden()
+	else
+		Settings.Toggle()
+	end
+end
+
+function Settings.UpdateMinimap()
+	if Settings.minimap then
+		Settings.minimap:Update()
+	end
+end
+
+function Settings.Setup()
+	Kit.RegisterSuite({ key = "Baleen", title = "Baleen", icon = ns.ICON, badge = "BL",
+		open = function()
+			Settings.Open()
+		end, window = function()
+			return Settings.Window()
+		end })
+	Settings.minimap = Kit.NewMinimapButton({
+		name = "Baleen",
+		icon = ns.ICON,
+		db = function()
+			return ns.db
+		end,
+		onClick = Settings.Click,
+		tooltip = FillTooltip,
+	})
+end

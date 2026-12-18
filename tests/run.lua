@@ -1,0 +1,221 @@
+-- Baleen tests. Run from the repository root:  lua5.1 tests/run.lua
+package.path = "./tests/?.lua;" .. package.path
+local Mock = require("mock")
+local passed, failed = 0, 0
+local function test(name, fn)
+	local ok, err = pcall(fn)
+	if ok then passed = passed + 1 else failed = failed + 1; print("FAIL " .. name .. "\n     " .. tostring(err)) end
+end
+local function eq(a, e, what)
+	if a ~= e then error(("%s: expected %s, got %s"):format(what or "value", tostring(e), tostring(a)), 2) end
+end
+local function Chat(event, text, author, channel, lineID)
+	local hide = false
+	for _, fn in ipairs(Mock.chatFilters[event] or {}) do
+		if fn({}, event, text, author or "Someone", "", channel or "2. Trade - City", "", "", 0, 2, channel or "Trade - City", 0, lineID) then hide = true end
+	end
+	return hide
+end
+
+test("starter words hide trade spam, keep normal lines", function()
+	Mock.Login(Mock.DefaultState())
+	eq(Chat("CHAT_MSG_CHANNEL", "WTS Strat carry 50g", nil, nil, 1), true, "wts")
+	eq(Chat("CHAT_MSG_CHANNEL", "LFM Strat need heals", nil, nil, 2), false, "normal")
+	eq(Chat("CHAT_MSG_CHANNEL", "carrying on", nil, nil, 3), false, "part of a word")
+	eq(Chat("CHAT_MSG_CHANNEL", "W T S boost", nil, nil, 4), true, "spaced")
+	eq(Chat("CHAT_MSG_CHANNEL", "w.t.s gear", nil, nil, 5), true, "dotted")
+end)
+
+test("spaced spellings off: only the plain word", function()
+	local ns = Mock.Login(Mock.DefaultState())
+	ns.db.spaced = false
+	ns.db.words = { wts = true }
+	eq(Chat("CHAT_MSG_CHANNEL", "w t s", nil, nil, 1), false, "spaced")
+	eq(Chat("CHAT_MSG_CHANNEL", "wts", nil, nil, 2), true, "plain")
+end)
+
+test("channels: LocalDefense off by default, Say off, Trade on", function()
+	local ns = Mock.Login(Mock.DefaultState())
+	eq(Chat("CHAT_MSG_CHANNEL", "wts", nil, "LocalDefense - Elwynn", 1), false, "defense")
+	eq(Chat("CHAT_MSG_SAY", "wts", nil, "", 2), false, "say")
+	ns.db.channels.trade = false
+	eq(Chat("CHAT_MSG_CHANNEL", "wts", nil, nil, 3), false, "trade turned off")
+	eq(ns.Chat.Kind("CHAT_MSG_CHANNEL", "4. LookingForGroup"), "lfg", "lfg kind")
+end)
+
+test("one message counted once though every tab asks", function()
+	local ns = Mock.Login(Mock.DefaultState())
+	Chat("CHAT_MSG_CHANNEL", "wts x", nil, nil, 9)
+	Chat("CHAT_MSG_CHANNEL", "wts x", nil, nil, 9)
+	eq(ns.Chat.hiddenCount, 1, "count")
+end)
+
+test("repeats hidden only when asked", function()
+	local ns = Mock.Login(Mock.DefaultState())
+	eq(Chat("CHAT_MSG_CHANNEL", "LFM DM", "Bob", nil, 1), false, "first")
+	eq(Chat("CHAT_MSG_CHANNEL", "LFM DM", "Bob", nil, 2), false, "repeat, off")
+	ns.db.repeats = true
+	eq(Chat("CHAT_MSG_CHANNEL", "LFM DM2", "Bob", nil, 3), false, "first")
+	eq(Chat("CHAT_MSG_CHANNEL", "LFM DM2", "Bob", nil, 4), true, "repeat, on")
+end)
+
+test("power off shows everything", function()
+	local ns = Mock.Login(Mock.DefaultState())
+	ns.db.chatOn = false
+	eq(Chat("CHAT_MSG_CHANNEL", "wts", nil, nil, 1), false, "off")
+end)
+
+test("group finder: carry hidden by default, own listing kept", function()
+	local s = Mock.DefaultState()
+	s.results = { [10] = { generalPlaystyle = 4 }, [11] = { generalPlaystyle = 2 }, [12] = { generalPlaystyle = 4, hasSelf = true }, [13] = {} }
+	local ns = Mock.Login(s)
+	local r = { 10, 11, 12, 13 }
+	LFGBrowseUtil_SortSearchResults(r) -- the game's sort, with our hook after it
+	eq(table.concat(r, ","), "11,12,13", "results")
+	eq(ns.Groups.hidden, 1, "hidden")
+	ns.db.groupsOn = false
+	r = { 10, 11 }
+	ns.Groups.Filter(r)
+	eq(#r, 2, "off")
+end)
+
+test("settings from the LFGFilter test build come over", function()
+	local s = Mock.DefaultState()
+	s.oldDB = { words = { lfm = true }, hide = { [2] = true } }
+	local ns = Mock.Login(s)
+	eq(ns.db.words.lfm, true, "word")
+	eq(ns.db.words.wts, nil, "old list replaces the starter words")
+	eq(ns.db.hideStyles[2], true, "style")
+	eq(ns.db.hideStyles[4], nil, "no carry seeding over the old choice")
+end)
+
+test("settings window builds every page", function()
+	local ns = Mock.Login(Mock.DefaultState())
+	ns.Settings.Open("chat")
+	ns.Settings.Open("groups")
+	assert(ns.Settings.pages, "pages")
+	ns.Chat.ShowHidden()
+	assert(not ns.lastError, tostring(ns.lastError))
+end)
+
+test("Filter button in the group finder, in step with the settings", function()
+	local s = Mock.DefaultState()
+	s.results = { [10] = { generalPlaystyle = 4 }, [11] = { generalPlaystyle = 2 } }
+	local ns = Mock.Login(s)
+	_G.LFGBrowseFrame = CreateFrame("Frame", "LFGBrowseFrame")
+	_G.LFGBrowseFrame.UpdateResultList = function() end
+	Mock.Fire("ADDON_LOADED", "Blizzard_GroupFinder_VanillaStyle")
+	assert(not ns.lastError, tostring(ns.lastError))
+	ns.db.hideStyles[2] = true
+	ns.Groups.Changed()
+	local r = { 10, 11 }
+	LFGBrowseUtil_SortSearchResults(r)
+	eq(#r, 0, "both hidden")
+	assert(not ns.lastError, tostring(ns.lastError))
+end)
+
+test("ChatFilter test build settings come over", function()
+	local s = Mock.DefaultState()
+	s.cfDB = { version = 1, words = { lfm = true }, wordsSeeded = true }
+	local ns = Mock.Login(s)
+	eq(ns.db.words.lfm, true, "word")
+	eq(ns.db.words.wts, nil, "no starter words over the old list")
+end)
+
+test("remembers the dropdowns and searches when the window opens", function()
+	_G.LFGBrowseFrame = nil
+	local ns = Mock.Login(Mock.DefaultState())
+	local F = CreateFrame("Frame", "LFGBrowseFrame")
+	_G.LFGBrowseFrame = F
+	F.UpdateResultList = function() end
+	local cat = { v = 0 }
+	function cat:SetValue(v) self.v = v end
+	function cat:GetValue() return self.v end
+	local act = { selectedValues = {} }
+	function act:UpdateHeader() end
+	function act:ValueReset() wipe(self.selectedValues); self:UpdateHeader() end
+	function act:ValueSetSelected(id) table.insert(self.selectedValues, id); self:UpdateHeader() end
+	function act:SetEnabled() end
+	F.CategoryDropdown, F.ActivityDropdown = cat, act
+	local searches = 0
+	_G.LFGBrowse_DoSearch = function() searches = searches + 1 end
+	Mock.Fire("ADDON_LOADED", "Blizzard_GroupFinder_VanillaStyle")
+	F:Show()
+	cat:SetValue(2)
+	act:ValueSetSelected(101)
+	act:ValueSetSelected(102)
+	assert(not ns.lastError, tostring(ns.lastError)); assert(Mock.ns.Groups.watching, "watching")
+	eq(ns.db.lastCategory, 2, "category saved")
+	eq(#ns.db.lastActivities, 2, "activities saved")
+	F:Hide()
+	cat:SetValue(0) -- the game's reset while closed
+	wipe(act.selectedValues)
+	act:UpdateHeader()
+	eq(#ns.db.lastActivities, 2, "a reset while closed is not saved")
+	local before = searches
+	F:Show()
+	local script = F:GetScript("OnShow")
+	if script then script(F) end
+	eq(cat:GetValue(), 2, "category back")
+	eq(table.concat(act.selectedValues, ","), "101,102", "activities back")
+	assert(searches > before, "searched")
+	assert(not ns.lastError, tostring(ns.lastError))
+end)
+
+test("listing tab: saved on post, filled on the next open", function()
+	local function Check(on)
+		local c = { on = on }
+		function c:GetChecked() return self.on end
+		function c:SetChecked(v) self.on = v end
+		return { CheckButton = c }
+	end
+	local F = CreateFrame("Frame", "LFGListingFrame")
+	F.activities, F.dirty = {}, false
+	F.SoloRoleButtons = { Tank = Check(false), Healer = Check(true), DPS = Check(false) }
+	F.NewPlayerFriendlyButton = Check(false)
+	local box = { text = "" }
+	function box:GetText() return self.text end
+	function box:SetText(t) self.text = t end
+	F.ActivityView = { Comment = { EditBox = box }, VoiceChatDropdown = {} }
+	function F:CreateOrUpdateListing() end
+	function F:SetCategorySelection(c) self.categorySelection = c end
+	function F:SetActivity(id, on) self.activities[id] = on end
+	function F:IsAnyActivitySelected() return next(self.activities) ~= nil end
+	function F:SetDirty(v) self.dirty = v end
+	function F:UpdatePostButtonEnableState() end
+	_G.LFGListingFrame = F
+	_G.LFGListingActivityView_OnPlayStyleSelectedInternal = function(view, ps) view.generalPlaystyle = ps end
+	local ns = Mock.Login(Mock.DefaultState())
+	_G.C_LFGList.HasActiveEntryInfo = function() return false end
+	F.categorySelection = 2
+	F.activities = { [101] = true, [102] = false }
+	F.ActivityView.generalPlaystyle = 3
+	F.voiceMode = 1
+	box.text = "LF tank, chill run"
+	F:CreateOrUpdateListing()
+	eq(ns.db.lastListing.comment, "LF tank, chill run", "note saved")
+	eq(ns.db.lastListing.healer, true, "role saved")
+	-- the game clears the tab after the listing ends
+	F.categorySelection, F.activities, F.dirty, F.voiceMode = nil, {}, false, 0
+	F.ActivityView.generalPlaystyle, box.text = nil, ""
+	F.SoloRoleButtons.Healer.CheckButton.on = false
+	F:Show()
+	local script = F:GetScript("OnShow")
+	script(F)
+	assert(not ns.lastError, tostring(ns.lastError))
+	eq(F.categorySelection, 2, "category")
+	eq(F.activities[101], true, "dungeon")
+	eq(F.ActivityView.generalPlaystyle, 3, "playstyle")
+	eq(F.voiceMode, 1, "voice")
+	eq(box.text, "LF tank, chill run", "note")
+	eq(F.SoloRoleButtons.Healer.CheckButton.on, true, "role")
+	eq(F.dirty, true, "post button ready")
+	-- never over what the player already picked
+	F.activities = { [200] = true }
+	script(F)
+	eq(F.activities[101], nil, "left alone")
+	_G.LFGListingFrame = nil
+end)
+
+print(("%d passed, %d failed"):format(passed, failed))
+if failed > 0 then os.exit(1) end

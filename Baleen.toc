@@ -1,0 +1,35 @@
+## Interface: 16001
+## Title: Baleen
+## Notes: Hides Trade and channel chat with words you pick, and group finder listings by playstyle (like Carry Offered). /baleen
+## Notes-deDE: Blendet Handels- und Kanalchat mit deinen Wörtern aus, und Gruppensuche-Einträge nach Spielstil (wie Carry Offered). /baleen
+## Notes-frFR: Masque les messages du Commerce et des canaux qui contiennent vos mots, et les groupes de la recherche selon leur style de jeu (comme Carry Offered). /baleen
+## Notes-esES: Oculta mensajes de Comercio y de canales con las palabras que elijas, y grupos del buscador por estilo de juego (como Carry Offered). /baleen
+## Notes-esMX: Oculta mensajes de Comercio y de canales con las palabras que elijas, y grupos del buscador por estilo de juego (como Carry Offered). /baleen
+## Author: rooster808
+## Version: @project-version@
+## Category: Chat
+## Category-deDE: Chat
+## Category-frFR: Discussion
+## Category-esES: Chat
+## Category-esMX: Chat
+## X-Curse-Project-ID: 1884331
+## X-Localizations: enUS, deDE, frFR, esES, esMX
+## IconTexture: Interface\AddOns\Baleen\Libs\ForeverKit\media\badge_BL
+## OptionalDeps: ChatFilter, LFGFilter
+## SavedVariables: BaleenDB
+
+Libs\LibStub\LibStub.lua
+Libs\ForeverKit\Kit.lua
+Libs\ForeverKit\Items.lua
+Libs\ForeverKit\Settings.lua
+Libs\ForeverKit\Panel.lua
+Libs\ForeverKit\TextWindow.lua
+Libs\ForeverKit\Minimap.lua
+Core.lua
+Locales\deDE.lua
+Locales\frFR.lua
+Locales\esES.lua
+Chat.lua
+Groups.lua
+Listing.lua
+Settings.lua

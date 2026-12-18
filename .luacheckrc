@@ -1,0 +1,43 @@
+std = "lua51"
+max_line_length = 120
+exclude_files = { "tools/**", ".luacheckrc", "Libs/LibStub/**", "Libs/ForeverKit/**" }
+
+-- Globals the addon defines.
+globals = {
+	"BaleenDB",
+	"SLASH_BALEEN1",
+	"SLASH_BALEEN2",
+	"SlashCmdList",
+}
+
+-- Game API the addon reads.
+read_globals = {
+	"LibStub",
+	"ChatFilterDB",
+	"LFGFilterDB",
+	"C_LFGList",
+	"ChatFrameUtil",
+	"ChatFrame_AddMessageEventFilter",
+	"CreateFrame",
+	"DEFAULT_CHAT_FRAME",
+	"GetGeneralPlaystyleString",
+	"GetTime",
+	"LFGBrowseFrame",
+	"LFGBrowseFrameActivityDropdown",
+	"LFGBrowseUtil_SortSearchResults",
+	"LFGBrowse_DoSearch",
+	"LFGListingActivityView_OnPlayStyleSelectedInternal",
+	"LFGListingActivityView_UpdateActivities",
+	"LFGListingFrame",
+	"UIParent",
+	"date",
+	"hooksecurefunc",
+	"strtrim",
+	"time",
+	"wipe",
+}
+
+files["tests/**"] = { std = "+busted", globals = { "_G" }, read_globals = {} }
+files["tests/**"].ignore = { "211", "212", "213" }
+files["tests/**"].max_line_length = false
+files["Locales/**"] = { max_line_length = false }

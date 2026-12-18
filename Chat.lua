@@ -1,0 +1,191 @@
+-- Chat: hides channel messages that carry one of the player's words (whole words, any case).
+-- Uses the game's own chat message filters, so nothing is drawn or replaced. Text the game keeps
+-- secret (some instance and combat chat) cannot be read, and is shown as normal.
+
+local _, ns = ...
+local L = ns.L
+local Kit = LibStub("ForeverKit-1")
+
+local Chat = {}
+ns.Chat = Chat
+
+local LOG_MAX = 200 -- hidden messages kept for "Show hidden messages" (this session only, never saved)
+local REPEAT_SECONDS = 120
+
+Chat.log = {} -- { { time, channel, author, text, why }, ... } oldest first
+Chat.hiddenCount = 0
+
+local decided = {} -- [lineID] = true/false: one answer per message, though every chat tab asks
+local decidedOrder = {}
+local lastSeen = {} -- [author .. "\n" .. text] = time it was last shown
+
+-- A word as the list keeps it: trimmed, lower case.
+function Chat.CleanWord(word)
+	return (tostring(word or ""):gsub("^%s+", ""):gsub("%s+$", ""):lower())
+end
+
+local function Escape(c)
+	return (c:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0"))
+end
+
+local GAP = "[%s%.%-_%*/|]*" -- what spammers put between letters: "w t s", "w.t.s", "w-t-s"
+
+-- The pattern for a word: whole word only; with spaced, letters may be split by GAP.
+function Chat.Pattern(word, spaced)
+	local parts = {}
+	for c in word:gmatch(".") do
+		parts[#parts + 1] = Escape(c)
+	end
+	local body = table.concat(parts, spaced and GAP or "")
+	return "%f[%w]" .. body .. "%f[%W]"
+end
+
+-- The first word of the list found in text, or nil.
+function Chat.Match(text, words, spaced)
+	local lower = text:lower()
+	for word in pairs(words) do
+		if word ~= "" and lower:find(Chat.Pattern(word, spaced)) then
+			return word
+		end
+	end
+	return nil
+end
+
+-- Which kind of channel a message came from ("trade", "general", ... "other").
+function Chat.Kind(event, channelName)
+	if event == "CHAT_MSG_SAY" then
+		return "say"
+	elseif event == "CHAT_MSG_YELL" then
+		return "yell"
+	end
+	local name = type(channelName) == "string" and channelName:lower() or ""
+	name = name:gsub("^%d+%.%s*", "")
+	if name:find("^trade") then
+		return "trade"
+	elseif name:find("^general") then
+		return "general"
+	elseif name:find("^lookingforgroup") or name:find("^looking for group") then
+		return "lfg"
+	elseif name:find("^services") then
+		return "services"
+	elseif name:find("^localdefense") or name:find("^local defense") then
+		return "defense"
+	end
+	return "other"
+end
+
+-- True when the player filters this kind of channel.
+function Chat.ChannelOn(kind)
+	local v = ns.db.channels[kind]
+	if v == nil then
+		return ns.CHANNEL_DEFAULTS[kind] == true
+	end
+	return v == true
+end
+
+local function Remember(lineID, hide)
+	if lineID == nil then
+		return
+	end
+	decided[lineID] = hide
+	decidedOrder[#decidedOrder + 1] = lineID
+	if #decidedOrder > 400 then
+		decided[table.remove(decidedOrder, 1)] = nil
+	end
+end
+
+local function Log(kind, author, text, why)
+	Chat.hiddenCount = Chat.hiddenCount + 1
+	local log = Chat.log
+	log[#log + 1] = { time = time(), channel = kind, author = author, text = text, why = why }
+	if #log > LOG_MAX then
+		table.remove(log, 1)
+	end
+end
+
+-- The decision for one message: true hides it. Pure, for the tests.
+function Chat.Decide(event, text, author, channelName, now)
+	local db = ns.db
+	if not db or not db.chatOn then
+		return false
+	end
+	if Kit.IsSecret(text) or Kit.IsSecret(author) or Kit.IsSecret(channelName) then
+		return false
+	end
+	if type(text) ~= "string" then
+		return false
+	end
+	local kind = Chat.Kind(event, channelName)
+	if not Chat.ChannelOn(kind) then
+		return false
+	end
+	local word = Chat.Match(text, db.words, db.spaced)
+	if word then
+		return true, kind, word
+	end
+	if db.repeats and type(author) == "string" then
+		local key = author .. "\n" .. text
+		local seen = lastSeen[key]
+		lastSeen[key] = now
+		if seen and now - seen < REPEAT_SECONDS then
+			return true, kind, L["repeat"]
+		end
+	end
+	return false
+end
+
+-- The chat filter: (frame, event, text, author, language, channelString, target, flags,
+-- zoneChannelID, channelIndex, channelBaseName, languageID, lineID, ...). True hides.
+local function Filter(_, event, text, author, _, channelString, _, _, _, _, channelBaseName, _, lineID)
+	if Kit.IsSecret(lineID) then
+		lineID = nil
+	end
+	if lineID ~= nil and decided[lineID] ~= nil then
+		return decided[lineID]
+	end
+	local channelName = channelBaseName
+	if type(channelName) ~= "string" or channelName == "" then
+		channelName = channelString
+	end
+	local ok, hide, kind, why = pcall(Chat.Decide, event, text, author, channelName, GetTime())
+	hide = ok and hide or false
+	if not ok then
+		ns.Fault(hide)
+	end
+	Remember(lineID, hide)
+	if hide then
+		Log(kind, author, text, why)
+	end
+	return hide
+end
+
+local EVENTS = { "CHAT_MSG_CHANNEL", "CHAT_MSG_SAY", "CHAT_MSG_YELL" }
+
+function Chat.Setup()
+	local add = (ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter) or ChatFrame_AddMessageEventFilter
+	if type(add) ~= "function" then
+		ns.Fault("no chat filter API")
+		return
+	end
+	for _, e in ipairs(EVENTS) do
+		add(e, Filter)
+	end
+end
+
+local NAMES = { trade = L["Trade"], general = L["General"], lfg = L["LookingForGroup"], services = L["Services"],
+	defense = L["LocalDefense"], other = L["Other"], say = L["Say"], yell = L["Yell"] }
+
+-- Every hidden message since login, newest first, in a copyable window.
+function Chat.ShowHidden()
+	local lines = {}
+	for i = #Chat.log, 1, -1 do
+		local e = Chat.log[i]
+		lines[#lines + 1] = ("%s  [%s] %s: %s   (%s)"):format(date("%H:%M", e.time), NAMES[e.channel] or e.channel,
+			tostring(e.author or "?"), e.text, tostring(e.why))
+	end
+	if #lines == 0 then
+		lines[1] = L["Nothing hidden since you logged in."]
+	end
+	Chat.window = Chat.window or Kit.NewTextWindow("BaleenHidden")
+	Chat.window:Show(L["Hidden messages"], table.concat(lines, "\n"))
+end
