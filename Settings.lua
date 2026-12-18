@@ -11,7 +11,7 @@ ns.Settings = Settings
 local win
 
 -- The part of media/banner.tga (1024x256) the art uses; cut by ForeverKit's tools/make-banner.py.
-local BANNER_W, BANNER_H = 926, 256
+local BANNER_W, BANNER_H = 929, 256
 
 -- ----------------------------------------------------------------- the word list
 

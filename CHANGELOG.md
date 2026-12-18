@@ -10,4 +10,5 @@ First version.
 - Optional: hide messages in all caps.
 - Show only: flip the filter to see just messages with words you look for, without losing your hide list. Back to hiding at each login.
 - Sales yells hidden too (Yell is on by default; Say stays off).
+- Painted prism icon and banner.
 - Settings window, minimap button, German, French and Spanish.
