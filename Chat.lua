@@ -103,6 +103,17 @@ local function Log(kind, author, text, why)
 	end
 end
 
+-- True when a message shouts: at least 8 letters and none of them lower case. Links, colour codes
+-- and textures are left out first, so "LFM [Onyxia's Lair]" still counts as capitals.
+function Chat.AllCaps(text)
+	local plain = text:gsub("|H.-|h.-|h", ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", "")
+	local _, upper = plain:gsub("%u", "")
+	if upper < 8 then
+		return false
+	end
+	return not plain:find("%l")
+end
+
 -- The decision for one message: true hides it. Pure, for the tests.
 function Chat.Decide(event, text, author, channelName, now)
 	local db = ns.db
@@ -126,6 +137,9 @@ function Chat.Decide(event, text, author, channelName, now)
 	local word = Chat.Match(text, db.words, db.spaced)
 	if word then
 		return true, kind, word
+	end
+	if db.caps and Chat.AllCaps(text) then
+		return true, kind, L["all caps"]
 	end
 	if db.repeats and type(author) == "string" then
 		local key = author .. "\n" .. text

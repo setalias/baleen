@@ -145,6 +145,11 @@ local function BuildChat(page)
 	end, function(v)
 		ns.db.spaced = v and true or false
 	end)
+	page:Check(L["Hide messages in all caps"], L["Shouting in capitals, like \"SELLING ALL BOOSTS\"."], function()
+		return ns.db.caps == true
+	end, function(v)
+		ns.db.caps = v and true or false
+	end, Hiding)
 	page:Check(L["Hide repeated messages"], L["The same message from the same player again within 2 minutes."],
 		function()
 			return ns.db.repeats == true

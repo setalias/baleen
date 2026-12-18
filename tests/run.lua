@@ -114,6 +114,17 @@ test("Reset page on Chat brings the starter words back, keeps added words", func
 	assert(not ns.lastError, tostring(ns.lastError))
 end)
 
+test("all caps: off by default, hides shouting when on", function()
+	local ns = Mock.Login(Mock.DefaultState())
+	eq(Chat("CHAT_MSG_YELL", "CAN SOMEONE CALL ME A GOOD BOY, PLEASE", nil, "", 31), false, "off by default")
+	ns.db.caps = true
+	eq(Chat("CHAT_MSG_YELL", "CAN SOMEONE CALL ME A GOOD BOY, PLEASE", nil, "", 32), true, "shouting hidden")
+	eq(Chat("CHAT_MSG_CHANNEL", "LFM |cffffffff|Hitem:1|h[Onyxia's Lair]|h|r NEED HEALS", nil, nil, 33), true, "link ignored")
+	eq(Chat("CHAT_MSG_CHANNEL", "LFM BRD", nil, nil, 34), false, "too short to shout")
+	eq(Chat("CHAT_MSG_CHANNEL", "LFM BRD need heals", nil, nil, 35), false, "mixed case kept")
+	eq(Chat("CHAT_MSG_CHANNEL", "ok 123 !!!", nil, nil, 36), false, "no capitals")
+end)
+
 test("Filter button in the group finder, in step with the settings", function()
 	local s = Mock.DefaultState()
 	s.results = { [10] = { generalPlaystyle = 4 }, [11] = { generalPlaystyle = 2 } }

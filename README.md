@@ -10,6 +10,7 @@ Languages: English, Deutsch, Français, Español.
 *   **Pick your channels.** Trade, General, LookingForGroup, Services and more.
 *   **Spaced spellings.** Also catches "W T S", "w.t.s" and "w-t-s".
 *   **Show only.** Flip it to see just the messages with words you look for.
+*   **Caps filter.** Optionally hide messages written in all capitals.
 *   **Repeat filter.** Hides the same ad posted again within 2 minutes.
 *   **Hidden log.** See what was hidden since you logged in.
 *   **Group filter.** Hide groups by playstyle, like Carry Offered.
