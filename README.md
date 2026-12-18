@@ -9,6 +9,7 @@ Languages: English, Deutsch, Français, Español.
 *   **Word filter.** Hides channel messages that carry a word you pick.
 *   **Pick your channels.** Trade, General, LookingForGroup, Services and more.
 *   **Spaced spellings.** Also catches "W T S", "w.t.s" and "w-t-s".
+*   **Show only.** Flip it to see just the messages with words you look for.
 *   **Repeat filter.** Hides the same ad posted again within 2 minutes.
 *   **Hidden log.** See what was hidden since you logged in.
 *   **Group filter.** Hide groups by playstyle, like Carry Offered.
@@ -28,4 +29,5 @@ Settings: open from the minimap button or type /baleen.
 *   `/baleen hidden` shows the messages hidden since login
 *   `/baleen add word` hides a word
 *   `/baleen remove word` stops hiding a word
+*   `/baleen only word` shows only messages with that word, again to go back
 *   `/baleen on` and `/baleen off` turn the chat filter on or off

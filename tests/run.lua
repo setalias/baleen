@@ -218,5 +218,24 @@ test("listing tab: saved on post, filled on the next open", function()
 	_G.LFGListingFrame = nil
 end)
 
+test("show only: keeps messages with a show word, hide list untouched, back to hiding at login", function()
+	local ns = Mock.Login(Mock.DefaultState())
+	ns.db.showWords.onyxia = true
+	ns.db.showOnly = true
+	eq(Chat("CHAT_MSG_CHANNEL", "LFM Onyxia need heals", nil, nil, 21), false, "match shows")
+	eq(Chat("CHAT_MSG_CHANNEL", "anyone up for a chat", nil, nil, 22), true, "no match hidden")
+	eq(Chat("CHAT_MSG_CHANNEL", "O N Y X I A tonight", nil, nil, 23), false, "spaced match")
+	eq(ns.Chat.hiddenCount, 0, "reverse filter not logged")
+	eq(ns.db.words.wts, true, "hide list kept")
+	eq(Chat("CHAT_MSG_SAY", "anything", nil, "", 24), false, "say still off")
+	ns.db.showOnly = false
+	eq(Chat("CHAT_MSG_CHANNEL", "wts stuff", nil, nil, 25), true, "back to hiding")
+	SlashCmdList.BALEEN("only mc")
+	eq(ns.db.showOnly, true, "/baleen only word turns it on")
+	eq(ns.db.showWords.mc, true, "word added")
+	SlashCmdList.BALEEN("only")
+	eq(ns.db.showOnly, false, "/baleen only again goes back")
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 if failed > 0 then os.exit(1) end

@@ -119,6 +119,10 @@ function Chat.Decide(event, text, author, channelName, now)
 	if not Chat.ChannelOn(kind) then
 		return false
 	end
+	if db.showOnly then
+		-- The reverse filter: keep only messages with a word the player looks for. Not logged.
+		return not Chat.Match(text, db.showWords, db.spaced), kind, nil, true
+	end
 	local word = Chat.Match(text, db.words, db.spaced)
 	if word then
 		return true, kind, word
@@ -147,13 +151,13 @@ local function Filter(_, event, text, author, _, channelString, _, _, _, _, chan
 	if type(channelName) ~= "string" or channelName == "" then
 		channelName = channelString
 	end
-	local ok, hide, kind, why = pcall(Chat.Decide, event, text, author, channelName, GetTime())
+	local ok, hide, kind, why, quiet = pcall(Chat.Decide, event, text, author, channelName, GetTime())
 	hide = ok and hide or false
 	if not ok then
 		ns.Fault(hide)
 	end
 	Remember(lineID, hide)
-	if hide then
+	if hide and not quiet then
 		Log(kind, author, text, why)
 	end
 	return hide

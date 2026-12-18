@@ -16,7 +16,9 @@ local BANNER_W, BANNER_H = 926, 256
 -- ----------------------------------------------------------------- the word list
 
 -- Every hidden word as a row with a Remove button. Kit rows and buttons, no Blizzard menus.
-local function WordList(page)
+-- key: the db table of words ("words" hides, "showWords" is the reverse filter's).
+-- enabled() (optional) greys the rows out while the other mode is on.
+local function WordList(page, key, enabled)
 	local C = Kit.COLORS
 	local rows, words = {}, {}
 	local function Row(i)
@@ -30,7 +32,7 @@ local function WordList(page)
 		r.word:SetPoint("LEFT", 12, 0)
 		r.remove = Kit.FlatButton(r, L["Remove"], 76, function()
 			if r.value then
-				ns.db.words[r.value] = nil
+				ns.db[key][r.value] = nil
 				page.window:Refresh()
 			end
 		end)
@@ -42,7 +44,7 @@ local function WordList(page)
 	page:Add({
 		refresh = function()
 			wipe(words)
-			for w in pairs(ns.db.words) do
+			for w in pairs(ns.db[key]) do
 				words[#words + 1] = w
 			end
 			table.sort(words)
@@ -50,6 +52,9 @@ local function WordList(page)
 				local r = Row(i)
 				r.value = w
 				r.word:SetText(Kit.EscapeText(w))
+				local active = not enabled or enabled()
+				r:SetAlpha(active and 1 or 0.4)
+				r.remove:SetEnabled(active)
 			end
 			for i = #words + 1, #rows do
 				rows[i]:Hide()
@@ -98,6 +103,39 @@ local function BuildChat(page)
 		ns.Chat.ShowHidden()
 	end } })
 
+	local function Hiding()
+		return not ns.db.showOnly
+	end
+	local function Showing()
+		return ns.db.showOnly == true
+	end
+	-- Greys a row of buttons out with its mode.
+	local function Greyed(item, enabled)
+		page:Add({
+			refresh = function()
+				local active = enabled()
+				for _, b in ipairs(item.buttons) do
+					b:SetEnabled(active)
+					b:SetAlpha(active and 1 or 0.4)
+				end
+			end,
+			place = function(y)
+				return y
+			end,
+		})
+	end
+
+	page:Section(L["What to filter"])
+	page:Check(L["Hide messages with my words"], L["The usual way: ads with your words go away."], Hiding, function()
+		ns.db.showOnly = false
+		page.window:Refresh()
+	end)
+	page:Check(L["Only show messages with these words"], L["For a quick search. Your hide list stays as it is."],
+		Showing, function()
+			ns.db.showOnly = true
+			page.window:Refresh()
+		end)
+
 	page:Section(L["Words to hide"], L["whole words, any case"])
 	page:Edit(L["Add a word"], L["Type it and press Enter."], function()
 		return ""
@@ -107,16 +145,16 @@ local function BuildChat(page)
 			ns.db.words[w] = true
 			page.window:Refresh()
 		end
-	end, 170, 40)
-	WordList(page)
-	page:Buttons({
+	end, 170, 40, Hiding)
+	WordList(page, "words", Hiding)
+	Greyed(page:Buttons({
 		{ L["Add the starter words"], 180, function()
 			for _, w in ipairs(ns.STARTER_WORDS) do
 				ns.db.words[w] = true
 			end
 			page.window:Refresh()
 		end },
-	})
+	}), Hiding)
 	page:Check(L["Catch spaced spellings"], L["Also hides \"W T S\", \"w.t.s\" and \"w-t-s\"."], function()
 		return ns.db.spaced == true
 	end, function(v)
@@ -127,9 +165,21 @@ local function BuildChat(page)
 			return ns.db.repeats == true
 		end, function(v)
 			ns.db.repeats = v and true or false
-		end)
+		end, Hiding)
 
-	page:Section(L["Channels"], L["where words are hidden"])
+	page:Section(L["Words to show"], L["only these get through"])
+	page:Edit(L["Add a word"], L["Type it and press Enter."], function()
+		return ""
+	end, function(text)
+		local w = ns.Chat.CleanWord(text)
+		if w ~= "" then
+			ns.db.showWords[w] = true
+			page.window:Refresh()
+		end
+	end, 170, 40, Showing)
+	WordList(page, "showWords", Showing)
+
+	page:Section(L["Channels"], L["where Baleen filters"])
 	for _, c in ipairs(CHANNELS) do
 		local kind = c[1]
 		page:Check(c[2], nil, function()
@@ -282,6 +332,9 @@ end
 local function FillTooltip(tooltip)
 	tooltip:AddLine("Baleen")
 	tooltip:AddLine(L["Hidden since you logged in: %d"]:format(ns.Chat.hiddenCount), 1, 1, 1)
+	if ns.db.showOnly then
+		tooltip:AddLine(L["Only showing messages with your words."], 1, 0.82, 0)
+	end
 	local swap = ns.db.minimapSwap == true
 	tooltip:AddLine(swap and L["Left-click: hidden messages"] or L["Left-click: settings"], 0.7, 0.7, 0.7)
 	tooltip:AddLine(swap and L["Right-click: settings"] or L["Right-click: hidden messages"], 0.7, 0.7, 0.7)

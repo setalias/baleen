@@ -7,5 +7,6 @@ First version.
 - Hides Trade, General and other channel messages that carry words you pick, spaced spellings too.
 - Hides group finder listings by playstyle, with a Filter button on the Looking For Group window.
 - Remembers your last group search and your last listing.
+- Show only: flip the filter to see just messages with words you look for, without losing your hide list. Back to hiding at each login.
 - Sales yells hidden too (Yell is on by default; Say stays off).
 - Settings window, minimap button, German, French and Spanish.

@@ -38,6 +38,8 @@ local DEFAULTS = {
 	words = {}, -- [word] = true (filled with STARTER_WORDS on first login)
 	wordsSeeded = false,
 	channels = {}, -- [kind] = true/false, missing = CHANNEL_DEFAULTS
+	showOnly = false, -- true: the reverse filter, only messages with a showWords word stay (back to false at login)
+	showWords = {}, -- [word] = true: the words the reverse filter looks for
 	spaced = true, -- also catch "W T S", "w.t.s", "w-t-s"
 	repeats = false, -- hide the same message from the same player again within 2 minutes
 	groupsOn = true, -- the group finder filter's power button
@@ -120,6 +122,7 @@ ns.On("PLAYER_LOGIN", function()
 		return
 	end
 	local db = ns.InitDB()
+	db.showOnly = false -- the reverse filter is for a search, so every login starts back on hiding
 	TakeOldSettings(db)
 	if not db.wordsSeeded then
 		for _, w in ipairs(ns.STARTER_WORDS) do
@@ -141,6 +144,7 @@ function ns.Help()
 		"/baleen hidden  " .. L["show the messages hidden since login"],
 		"/baleen add <word>  |  /baleen remove <word>",
 		"/baleen on  |  off  " .. L["turn the chat filter on or off"],
+		"/baleen only [word]  " .. L["only show messages with a word, again to go back"],
 	}
 end
 
@@ -185,6 +189,21 @@ SlashCmdList.BALEEN = function(input)
 		end
 		ns.db.words[word] = (cmd == "add") or nil
 		ns.Print((cmd == "add" and L["Hiding \"%s\"."] or L["No longer hiding \"%s\"."]):format(word))
+		if ns.Settings.Refresh then
+			ns.Settings.Refresh()
+		end
+		return
+	end
+	if cmd == "only" then
+		local word = ns.Chat.CleanWord(rest)
+		if word ~= "" then
+			ns.db.showWords[word] = true
+			ns.db.showOnly = true
+		else
+			ns.db.showOnly = not ns.db.showOnly
+		end
+		ns.Print(ns.db.showOnly and L["Only showing messages with your words. /baleen only to go back."]
+			or L["Back to hiding messages with your words."])
 		if ns.Settings.Refresh then
 			ns.Settings.Refresh()
 		end
