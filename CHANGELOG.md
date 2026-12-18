@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The other addons' icons at the foot of the settings menu no longer run past its edge when you have many of them: they wrap into rows, with the version on its own line.
 - Optional "Hide guild recruitment": ads with a <Guild Name> tag or two recruiting words.
 - Optional "Trade talk only": in Trade, hide chatter with no item link, price or trade word.
 - Each word can match the exact word or any word that contains it ("lockpick" in "lockpicking").
