@@ -258,6 +258,7 @@ local function Pages()
 		{ group = "Baleen" }, -- the window's own heading, not shown
 		{ key = "chat", label = L["Chat"], subtitle = L["Hide channel messages with words you pick."], build = BuildChat,
 			power = {
+				name = L["Chat filtering"],
 				get = function()
 					return ns.db.chatOn ~= false
 				end,
@@ -271,6 +272,7 @@ local function Pages()
 				page:Refresh()
 			end,
 			power = {
+				name = L["Group filtering"],
 				get = function()
 					return ns.db.groupsOn ~= false
 				end,

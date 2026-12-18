@@ -41,6 +41,7 @@
 -- power.unavailable = fn() -> text or nil (optional): while it returns text (for example "Only
 -- for Warlocks."), the group stays off, its power button does nothing, and the text shows in the
 -- button's tooltip and as the page's subtitle.
+-- power.name = "Chat filtering" (optional): what "%s is off" names; else the group or page label.
 --
 -- A page def may carry power itself (same fields): then the page is its own heading in the nav,
 -- gold, with the power button beside it, and the page's sections listed under it. A click opens
@@ -1279,7 +1280,7 @@ function Window:PaintPower()
 		local owner = off and self:PowerOf(page.def)
 		self.frame.subtitle:SetText(off
 			and (Unavailable(owner) or Kit.L["%s is off. Turn it on with the power button in the menu."]:format(
-				owner.group or owner.label))
+				owner.power.name or owner.group or owner.label))
 			or (page.def.subtitle or ""))
 	end
 	for i, d in ipairs(self.footer or {}) do
@@ -1735,7 +1736,7 @@ function Window:PowerButton(nav, def)
 			GameTooltip:AddLine(name)
 			GameTooltip:AddLine(why, 1, 1, 1)
 		else
-			GameTooltip:AddLine((def.power.get() and Kit.L["%s is on"] or Kit.L["%s is off"]):format(name))
+			GameTooltip:AddLine((def.power.get() and Kit.L["%s is on"] or Kit.L["%s is off"]):format(def.power.name or name))
 			GameTooltip:AddLine(def.power.get() and Kit.L["Click to turn it off."] or Kit.L["Click to turn it on."], 1, 1, 1)
 		end
 		GameTooltip:Show()
