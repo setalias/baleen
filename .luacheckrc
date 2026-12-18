@@ -16,6 +16,8 @@ read_globals = {
 	"ChatFilterDB",
 	"LFGFilterDB",
 	"C_LFGList",
+	"C_LFGListRoles",
+	"GameTooltip",
 	"ChatFrameUtil",
 	"ChatFrame_AddMessageEventFilter",
 	"CreateFrame",

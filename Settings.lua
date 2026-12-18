@@ -296,19 +296,13 @@ local function BuildGroups(page)
 			ns.db.rememberSearch = v and true or false
 		end)
 	page:Section(L["Your listing"])
-	page:Check(L["Remember my listing"], L["Fills in your last dungeons, playstyle, voice chat and roles."],
-		function()
+	local note = L["A Post again button posts your last dungeons, playstyle, voice chat and roles."]
+	page:Check(L["Remember my listing"], note, function()
 			return ns.db.rememberListing ~= false
 		end, function(v)
 			ns.db.rememberListing = v and true or false
+			ns.Listing.Update()
 		end)
-	page:Check(L["Fill in my group note too"], nil, function()
-		return ns.db.rememberNote ~= false
-	end, function(v)
-		ns.db.rememberNote = v and true or false
-	end, function()
-		return ns.db.rememberListing ~= false
-	end)
 end
 
 local function Pages()

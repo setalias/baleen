@@ -260,7 +260,7 @@ test("remembers the dropdowns and searches when the window opens", function()
 	assert(not ns.lastError, tostring(ns.lastError))
 end)
 
-test("listing tab: saved on post, filled on the next open", function()
+test("listing tab: saved on post, Post again creates it without touching the tab", function()
 	local function Check(on)
 		local c = { on = on }
 		function c:GetChecked() return self.on end
@@ -273,46 +273,35 @@ test("listing tab: saved on post, filled on the next open", function()
 	F.NewPlayerFriendlyButton = Check(false)
 	local box = { text = "" }
 	function box:GetText() return self.text end
-	function box:SetText(t) self.text = t end
-	F.ActivityView = { Comment = { EditBox = box }, VoiceChatDropdown = {} }
+	F.ActivityView = { Comment = { EditBox = box } }
 	function F:CreateOrUpdateListing() end
-	function F:SetCategorySelection(c) self.categorySelection = c end
-	function F:SetActivity(id, on) self.activities[id] = on end
-	function F:IsAnyActivitySelected() return next(self.activities) ~= nil end
-	function F:SetDirty(v) self.dirty = v end
-	function F:UpdatePostButtonEnableState() end
 	_G.LFGListingFrame = F
-	_G.LFGListingActivityView_OnPlayStyleSelectedInternal = function(view, ps) view.generalPlaystyle = ps end
 	local ns = Mock.Login(Mock.DefaultState())
-	_G.C_LFGList.HasActiveEntryInfo = function() return false end
+	local active, created, roles = false, nil, nil
+	_G.C_LFGList.HasActiveEntryInfo = function() return active end
+	_G.C_LFGList.CreateListing = function(t) created = t end -- restricted-ok: test mock
+	_G.C_LFGList.GetActivityInfoTable = function(id) return { fullName = "Dungeon " .. id } end
+	_G.C_LFGListRoles = { SetRoles = function(t) roles = t end }
+	Mock.Fire("ADDON_LOADED", "Blizzard_GroupFinder_VanillaStyle")
 	F.categorySelection = 2
 	F.activities = { [101] = true, [102] = false }
 	F.ActivityView.generalPlaystyle = 3
 	F.voiceMode = 1
-	box.text = "LF tank, chill run"
 	F:CreateOrUpdateListing()
-	eq(ns.db.lastListing.comment, "LF tank, chill run", "note saved")
 	eq(ns.db.lastListing.healer, true, "role saved")
-	-- the game clears the tab after the listing ends
-	F.categorySelection, F.activities, F.dirty, F.voiceMode = nil, {}, false, 0
-	F.ActivityView.generalPlaystyle, box.text = nil, ""
-	F.SoloRoleButtons.Healer.CheckButton.on = false
-	F:Show()
-	local script = F:GetScript("OnShow")
-	script(F)
+	eq(ns.Listing.Names(ns.db.lastListing), "Dungeon 101", "names")
+	F.categorySelection, F.activities = nil, {}
+	eq(ns.Listing.CanPost(), true, "can post")
+	ns.Listing.Post()
+	assert(created, "listing created")
+	eq(created.activityIDs[1], 101, "dungeon")
+	eq(created.generalPlaystyle, 3, "playstyle")
+	eq(created.voiceMode, 1, "voice")
+	eq(roles.healer, true, "roles")
+	eq(rawget(F, "categorySelection"), nil, "tab untouched")
+	active = true
+	eq(ns.Listing.CanPost(), false, "not while listed")
 	assert(not ns.lastError, tostring(ns.lastError))
-	eq(F.categorySelection, 2, "category")
-	eq(F.activities[101], true, "dungeon")
-	eq(F.ActivityView.generalPlaystyle, 3, "playstyle")
-	eq(F.voiceMode, 1, "voice")
-	eq(box.text, "LF tank, chill run", "note")
-	eq(F.SoloRoleButtons.Healer.CheckButton.on, true, "role")
-	eq(F.dirty, true, "post button ready")
-	-- never over what the player already picked
-	F.activities = { [200] = true }
-	script(F)
-	eq(F.activities[101], nil, "left alone")
-	_G.LFGListingFrame = nil
 end)
 
 test("show only: keeps messages with a show word, hide list untouched, back to hiding at login", function()

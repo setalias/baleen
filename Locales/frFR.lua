@@ -2,6 +2,7 @@
 -- line falls back to English. Machine-assisted: a native speaker check is welcome.
 local _, ns = ...
 ns.AddLocale("frFR", {
+	["A Post again button posts your last dungeons, playstyle, voice chat and roles."] = "Un bouton Republier publie vos derniers donjons, style de jeu, discussion vocale et rôles.",
 	["Add a word"] = "Ajouter un mot",
 	["Ads with a <Guild Name> tag or two recruiting words."] = "Annonces avec une balise <Nom de guilde> ou deux mots de recrutement.",
 	["Also hides \"W T S\", \"w.t.s\" and \"w-t-s\"."] = "Masque aussi \"W T S\", \"w.t.s\" et \"w-t-s\".",
@@ -17,8 +18,6 @@ ns.AddLocale("frFR", {
 	["Contains"] = "Contient",
 	["Druid"] = "Druide",
 	["Exact match"] = "Exact",
-	["Fill in my group note too"] = "Remplir aussi ma note de groupe",
-	["Fills in your last dungeons, playstyle, voice chat and roles."] = "Remplit vos derniers donjons, style de jeu, discussion vocale et rôles.",
 	["Filter"] = "Filtre",
 	["Filter (%d hidden)"] = "Filtre (%d masqués)",
 	["For a quick search. Your hide list stays as it is."] = "Pour une recherche rapide. Votre liste à masquer ne change pas.",
@@ -57,6 +56,7 @@ ns.AddLocale("frFR", {
 	["Other channels (custom and world)"] = "Autres canaux (personnalisés et monde)",
 	["Paladin"] = "Paladin",
 	["Playstyle"] = "Style de jeu",
+	["Post again"] = "Republier",
 	["Priest"] = "Prêtre",
 	["Remember my listing"] = "Retenir mon annonce",
 	["Remember my search"] = "Retenir ma recherche",

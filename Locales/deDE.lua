@@ -2,6 +2,7 @@
 -- line falls back to English. Machine-assisted: a native speaker check is welcome.
 local _, ns = ...
 ns.AddLocale("deDE", {
+	["A Post again button posts your last dungeons, playstyle, voice chat and roles."] = "Ein Knopf zum erneuten Posten postet deine letzten Dungeons, Spielstil, Sprachchat und Rollen.",
 	["Add a word"] = "Wort hinzufügen",
 	["Ads with a <Guild Name> tag or two recruiting words."] = "Werbung mit einem <Gildenname> oder zwei Werbewörtern.",
 	["Also hides \"W T S\", \"w.t.s\" and \"w-t-s\"."] = "Blendet auch \"W T S\", \"w.t.s\" und \"w-t-s\" aus.",
@@ -17,8 +18,6 @@ ns.AddLocale("deDE", {
 	["Contains"] = "Enthält",
 	["Druid"] = "Druide",
 	["Exact match"] = "Genau",
-	["Fill in my group note too"] = "Auch meine Gruppennotiz eintragen",
-	["Fills in your last dungeons, playstyle, voice chat and roles."] = "Trägt deine letzten Dungeons, Spielstil, Sprachchat und Rollen ein.",
 	["Filter"] = "Filter",
 	["Filter (%d hidden)"] = "Filter (%d ausgeblendet)",
 	["For a quick search. Your hide list stays as it is."] = "Für eine schnelle Suche. Deine Ausblendliste bleibt, wie sie ist.",
@@ -57,6 +56,7 @@ ns.AddLocale("deDE", {
 	["Other channels (custom and world)"] = "Andere Kanäle (eigene und Welt)",
 	["Paladin"] = "Paladin",
 	["Playstyle"] = "Spielstil",
+	["Post again"] = "Erneut posten",
 	["Priest"] = "Priester",
 	["Remember my listing"] = "Meinen Eintrag merken",
 	["Remember my search"] = "Meine Suche merken",

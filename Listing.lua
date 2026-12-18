@@ -1,7 +1,6 @@
 -- Listing: the group finder's "list my group" tab remembers what was posted last (dungeons,
--- playstyle, voice chat, roles, new-player friendly, and the "more about your group" note) and
--- fills it in again when the tab opens. Saved when the player posts; filled only when no listing
--- is active and nothing has been picked yet, so it never overwrites what the player is doing.
+-- playstyle, voice chat, roles, new-player friendly) and a "Post again" button posts it again with
+-- one click. The tab itself is never written to (that tainted the game's search after posting).
 
 local _, ns = ...
 
@@ -53,54 +52,83 @@ local function Save()
 	end
 end
 
--- Fills the tab from the last posting.
-function Listing.Fill()
-	local frame, saved = F(), ns.db.lastListing
-	if not ns.db.rememberListing or type(saved) ~= "table" or not saved.category then
-		return
-	end
-	local picked = frame.IsAnyActivitySelected and frame:IsAnyActivitySelected()
-	if C_LFGList.HasActiveEntryInfo() or frame.dirty or picked then
-		return
-	end
-	local view = frame.ActivityView
-	frame:SetCategorySelection(saved.category)
+-- The saved listing's dungeons as one line ("Deadmines, Wailing Caverns"), or nil.
+function Listing.Names(saved)
+	local names = {}
 	for _, id in ipairs(saved.activities or {}) do
-		frame:SetActivity(id, true, false, true)
-	end
-	if view then
-		if saved.playstyle and type(LFGListingActivityView_OnPlayStyleSelectedInternal) == "function" then
-			LFGListingActivityView_OnPlayStyleSelectedInternal(view, saved.playstyle)
-			if view.PlayStyleDropdown and view.PlayStyleDropdown.GenerateMenu then
-				view.PlayStyleDropdown:GenerateMenu()
-			end
-		end
-		if saved.voiceMode ~= nil and view.VoiceChatDropdown then
-			frame.voiceMode = saved.voiceMode
-			if view.VoiceChatDropdown.GenerateMenu then
-				view.VoiceChatDropdown:GenerateMenu()
-			end
-		end
-		if ns.db.rememberNote and saved.comment and saved.comment ~= "" and view.Comment and view.Comment.EditBox then
-			view.Comment.EditBox:SetText(saved.comment)
-		end
-		if type(LFGListingActivityView_UpdateActivities) == "function" then
-			LFGListingActivityView_UpdateActivities(view)
+		local ok, info = pcall(C_LFGList.GetActivityInfoTable, id)
+		local name = ok and type(info) == "table" and (info.fullName or info.shortName)
+		if type(name) == "string" then
+			names[#names + 1] = name
 		end
 	end
-	local roles = frame.SoloRoleButtons
-	if roles and (saved.tank or saved.healer or saved.dps) then
-		for key, button in pairs({ tank = roles.Tank, healer = roles.Healer, dps = roles.DPS }) do
-			if button and button.CheckButton then
-				button.CheckButton:SetChecked(saved[key] and true or false)
-			end
+	return #names > 0 and table.concat(names, ", ") or nil
+end
+
+-- True when "Post again" has something to post and nothing is listed now.
+function Listing.CanPost()
+	local saved = ns.db.lastListing
+	return ns.db.rememberListing ~= false and type(saved) == "table" and type(saved.activities) == "table"
+		and #saved.activities > 0 and not C_LFGList.HasActiveEntryInfo()
+end
+
+-- Posts the last listing again, straight to the game, from the player's click. Nothing is written into
+-- the game's listing tab: filling it from addon code tainted the game's own search after posting
+-- (ADDON_ACTION_BLOCKED on Search). The game then shows the new listing and searches by itself.
+function Listing.Post()
+	local saved = ns.db.lastListing
+	if not Listing.CanPost() then
+		return
+	end
+	if (saved.tank or saved.healer or saved.dps) and _G.C_LFGListRoles and C_LFGListRoles.SetRoles then
+		pcall(C_LFGListRoles.SetRoles, { tank = saved.tank, healer = saved.healer, dps = saved.dps })
+	end
+	C_LFGList.CreateListing({ -- restricted-ok: runs inside the player's click on Post again
+		activityIDs = saved.activities,
+		newPlayerFriendly = saved.newPlayerFriendly and true or false,
+		generalPlaystyle = saved.playstyle,
+		voiceMode = saved.voiceMode,
+	})
+end
+
+local button
+
+-- Shows "Post again" only when it can post.
+function Listing.Update()
+	if button then
+		button:SetShown(Listing.CanPost())
+	end
+end
+
+-- The Post again button, left of the game's Post button.
+local function MakeButton(frame)
+	local Kit = LibStub("ForeverKit-1")
+	button = Kit.FlatButton(frame, ns.L["Post again"], 120, function()
+		local ok, err = pcall(Listing.Post)
+		if not ok then
+			ns.Fault(err)
 		end
+	end)
+	button:SetHeight(22)
+	if type(frame.PostButton) == "table" then
+		button:SetPoint("RIGHT", frame.PostButton, "LEFT", -8, 0)
+	else
+		button:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -120, 12)
 	end
-	if frame.NewPlayerFriendlyButton and frame.NewPlayerFriendlyButton.CheckButton then
-		frame.NewPlayerFriendlyButton.CheckButton:SetChecked(saved.newPlayerFriendly and true or false)
-	end
-	frame:SetDirty(true)
-	frame:UpdatePostButtonEnableState()
+	button:HookScript("OnEnter", function()
+		local saved = ns.db.lastListing
+		GameTooltip:SetOwner(button, "ANCHOR_TOP")
+		GameTooltip:AddLine(ns.L["Post again"])
+		local names = type(saved) == "table" and Listing.Names(saved)
+		if names then
+			GameTooltip:AddLine(names, 1, 1, 1, true)
+		end
+		GameTooltip:Show()
+	end)
+	button:HookScript("OnLeave", function()
+		GameTooltip:Hide()
+	end)
+	Listing.Update()
 end
 
 local hooked = false
@@ -116,17 +144,16 @@ local function Hook()
 			ns.Fault(err)
 		end
 	end)
-	frame:HookScript("OnShow", function()
-		local ok, err = pcall(Listing.Fill)
-		if not ok then
-			ns.Fault(err)
-		end
-	end)
+	frame:HookScript("OnShow", Listing.Update)
+	MakeButton(frame)
 end
 
 
 function Listing.Setup()
 	Hook()
+	ns.On("LFG_LIST_ACTIVE_ENTRY_UPDATE", function()
+		Listing.Update()
+	end)
 	ns.On("ADDON_LOADED", function(_, name)
 		if name == "Blizzard_GroupFinder_VanillaStyle" then
 			Hook()

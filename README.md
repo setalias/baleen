@@ -20,7 +20,7 @@ Languages: English, Deutsch, Français, Español.
 *   **Class and level.** Hide groups and players by class or level range.
 *   **Filter button.** Right on the Looking For Group window.
 *   **Remembers your search.** Same category and dungeons when you come back.
-*   **Remembers your listing.** Dungeons, playstyle, voice chat, roles and note.
+*   **Post again.** Relist your last group with one click.
 
 ## Getting started
 1. Install Baleen and log in. Sales words are already hidden.
