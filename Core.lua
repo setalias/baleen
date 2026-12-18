@@ -41,6 +41,7 @@ local DEFAULTS = {
 	showOnly = false, -- true: the reverse filter, only messages with a showWords word stay (back to false at login)
 	showWords = {}, -- [word] = true: the words the reverse filter looks for
 	spaced = true, -- also catch "W T S", "w.t.s", "w-t-s"
+	tradeOnly = false, -- in Trade, hide lines that do not look like trading (no link, price or trade word)
 	caps = false, -- hide messages written all in capitals
 	repeats = false, -- hide the same message from the same player again within 2 minutes
 	groupsOn = true, -- the group finder filter's power button

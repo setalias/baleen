@@ -141,6 +141,21 @@ test("exact word or part of a word, per word", function()
 	eq(ns.db.words.wts, true, "starter word back to exact")
 end)
 
+test("trade talk only: keeps trading, hides chatter, Trade only", function()
+	local ns = Mock.Login(Mock.DefaultState())
+	eq(Chat("CHAT_MSG_CHANNEL", "scrub", nil, nil, 51), false, "off by default")
+	ns.db.tradeOnly = true
+	eq(Chat("CHAT_MSG_CHANNEL", "scrub", nil, nil, 52), true, "chatter hidden")
+	eq(Chat("CHAT_MSG_CHANNEL", "thats true though", nil, nil, 53), true, "chatter hidden 2")
+	eq(Chat("CHAT_MSG_CHANNEL", "my only mental illness is believing I'm Terry Bradshaw", nil, nil, 54), true, "long chatter")
+	eq(Chat("CHAT_MSG_CHANNEL", "deth rolls 10g pst", nil, nil, 55), false, "price kept")
+	eq(Chat("CHAT_MSG_CHANNEL", "|cffffd000|Htrade:1|h[Enchanting]|h|r LFW 65sp", nil, nil, 56), false, "link kept")
+	eq(Chat("CHAT_MSG_CHANNEL", "anyone doing arcanite transmute?", nil, nil, 57), false, "trade word kept")
+	eq(Chat("CHAT_MSG_CHANNEL", "need 2k gold for mount", nil, nil, 58), false, "2k kept")
+	eq(Chat("CHAT_MSG_CHANNEL", "scrub", nil, "General - City", 59), false, "General untouched")
+	eq(ns.Chat.log[#ns.Chat.log].why, "not trade talk", "logged with its reason")
+end)
+
 test("Filter button in the group finder, in step with the settings", function()
 	local s = Mock.DefaultState()
 	s.results = { [10] = { generalPlaystyle = 4 }, [11] = { generalPlaystyle = 2 } }

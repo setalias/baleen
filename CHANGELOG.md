@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Optional "Trade talk only": in Trade, hide chatter with no item link, price or trade word.
 - Each word can match the exact word or any word that contains it ("lockpick" in "lockpicking").
 
 ## 0.1.0

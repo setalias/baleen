@@ -108,6 +108,33 @@ local function Log(kind, author, text, why)
 	end
 end
 
+-- Words that mark a Trade line as trading, matched as whole words.
+local TRADE_WORDS = {}
+for w in ([[wtb wts wtt lfw lf lfm pst tip tips mat mats sell selling sells buy buying buys craft crafting crafter
+	crafts enchant enchants enchanting enchanter enchanted chant chants alchemy alch transmute transmutes
+	blacksmith blacksmithing bs tailor tailoring lw leatherworking engineer engineering eng jc boe bop recipe
+	recipes pattern patterns plans formula schematic cd cooldown price prices cheap offer offers cod each ea
+	per stack stacks gold portal portals port ports summon summons summoning lockbox lockboxes lockpick
+	lockpicking open opening service services trade trading]]):gmatch("%S+") do
+	TRADE_WORDS[w] = true
+end
+
+-- True when a Trade line looks like trading: a link (item, recipe, profession), a price ("10g",
+-- "5 s", "2k"), or a trade word. Everything else is chatter for "Trade talk only".
+function Chat.LooksLikeTrade(text)
+	if text:find("|H") then
+		return true
+	end
+	local lower = text:lower()
+	if lower:find("%f[%w]%d+%s*[gsck]%f[%A]") or lower:find("%f[%w]%d+%s*gold") then
+		return true
+	end
+	if Chat.Match(lower, TRADE_WORDS, false) then
+		return true
+	end
+	return false
+end
+
 -- True when a message shouts: at least 8 letters and none of them lower case. Links, colour codes
 -- and textures are left out first, so "LFM [Onyxia's Lair]" still counts as capitals.
 function Chat.AllCaps(text)
@@ -142,6 +169,9 @@ function Chat.Decide(event, text, author, channelName, now)
 	local word = Chat.Match(text, db.words, db.spaced)
 	if word then
 		return true, kind, word
+	end
+	if db.tradeOnly and kind == "trade" and not Chat.LooksLikeTrade(text) then
+		return true, kind, L["not trade talk"]
 	end
 	if db.caps and Chat.AllCaps(text) then
 		return true, kind, L["all caps"]

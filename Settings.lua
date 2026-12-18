@@ -158,6 +158,11 @@ local function BuildChat(page)
 	end, function(v)
 		ns.db.spaced = v and true or false
 	end)
+	page:Check(L["Trade talk only"], L["In Trade, hide chatter with no item link, price or trade word."], function()
+		return ns.db.tradeOnly == true
+	end, function(v)
+		ns.db.tradeOnly = v and true or false
+	end, Hiding)
 	page:Check(L["Hide messages in all caps"], L["Shouting in capitals, like \"SELLING ALL BOOSTS\"."], function()
 		return ns.db.caps == true
 	end, function(v)
