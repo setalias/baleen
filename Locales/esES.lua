@@ -3,7 +3,6 @@
 local _, ns = ...
 ns.AddLocale("esES", {
 	["Add a word"] = "Añadir una palabra",
-	["Add the starter words"] = "Añadir las palabras iniciales",
 	["Also hides \"W T S\", \"w.t.s\" and \"w-t-s\"."] = "También oculta \"W T S\", \"w.t.s\" y \"w-t-s\".",
 	["Back to hiding messages with your words."] = "Se vuelven a ocultar los mensajes con tus palabras.",
 	["Catch spaced spellings"] = "Detectar escrituras separadas",

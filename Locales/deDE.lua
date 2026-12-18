@@ -3,7 +3,6 @@
 local _, ns = ...
 ns.AddLocale("deDE", {
 	["Add a word"] = "Wort hinzufügen",
-	["Add the starter words"] = "Startwörter hinzufügen",
 	["Also hides \"W T S\", \"w.t.s\" and \"w-t-s\"."] = "Blendet auch \"W T S\", \"w.t.s\" und \"w-t-s\" aus.",
 	["Back to hiding messages with your words."] = "Wieder werden Nachrichten mit deinen Wörtern ausgeblendet.",
 	["Catch spaced spellings"] = "Getrennte Schreibweisen erkennen",

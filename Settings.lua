@@ -41,6 +41,15 @@ local function WordList(page, key, enabled)
 		rows[i] = r
 		return r
 	end
+	-- What "Reset page" compares: the words, in order.
+	page.probes[#page.probes + 1] = function()
+		local list = {}
+		for w in pairs(ns.db[key]) do
+			list[#list + 1] = w
+		end
+		table.sort(list)
+		return table.concat(list, " ")
+	end
 	page:Add({
 		refresh = function()
 			wipe(words)
@@ -109,22 +118,6 @@ local function BuildChat(page)
 	local function Showing()
 		return ns.db.showOnly == true
 	end
-	-- Greys a row of buttons out with its mode.
-	local function Greyed(item, enabled)
-		page:Add({
-			refresh = function()
-				local active = enabled()
-				for _, b in ipairs(item.buttons) do
-					b:SetEnabled(active)
-					b:SetAlpha(active and 1 or 0.4)
-				end
-			end,
-			place = function(y)
-				return y
-			end,
-		})
-	end
-
 	page:Section(L["What to filter"])
 	page:Check(L["Hide messages with my words"], L["The usual way: ads with your words go away."], Hiding, function()
 		ns.db.showOnly = false
@@ -147,14 +140,6 @@ local function BuildChat(page)
 		end
 	end, 170, 40, Hiding)
 	WordList(page, "words", Hiding)
-	Greyed(page:Buttons({
-		{ L["Add the starter words"], 180, function()
-			for _, w in ipairs(ns.STARTER_WORDS) do
-				ns.db.words[w] = true
-			end
-			page.window:Refresh()
-		end },
-	}), Hiding)
 	page:Check(L["Catch spaced spellings"], L["Also hides \"W T S\", \"w.t.s\" and \"w-t-s\"."], function()
 		return ns.db.spaced == true
 	end, function(v)
@@ -299,7 +284,7 @@ function Settings.Window()
 			version = Kit.Version(ns.ADDON),
 			suite = "Baleen",
 		})
-		Settings.pages = win.pages -- for tests
+		Settings.pages, Settings.window = win.pages, win -- for tests
 	end
 	return win
 end

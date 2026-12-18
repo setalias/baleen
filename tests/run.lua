@@ -99,6 +99,21 @@ test("settings window builds every page", function()
 	assert(not ns.lastError, tostring(ns.lastError))
 end)
 
+test("Reset page on Chat brings the starter words back, keeps added words", function()
+	local ns = Mock.Login(Mock.DefaultState())
+	ns.db.words.wts = nil
+	ns.db.words.carry = nil
+	ns.db.words.gdkp = true
+	ns.Settings.Open("chat")
+	local win = ns.Settings.window
+	assert(win, "window")
+	win:ResetPage()
+	eq(ns.db.words.wts, true, "wts back")
+	eq(ns.db.words.carry, true, "carry back")
+	eq(ns.db.words.gdkp, true, "own word kept")
+	assert(not ns.lastError, tostring(ns.lastError))
+end)
+
 test("Filter button in the group finder, in step with the settings", function()
 	local s = Mock.DefaultState()
 	s.results = { [10] = { generalPlaystyle = 4 }, [11] = { generalPlaystyle = 2 } }

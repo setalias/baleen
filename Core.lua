@@ -35,7 +35,7 @@ ns.STARTER_WORDS = { "wts", "carry", "carries", "selling", "boost", "boosting" }
 
 local DEFAULTS = {
 	chatOn = true, -- the chat filter's power button
-	words = {}, -- [word] = true (filled with STARTER_WORDS on first login)
+	words = {}, -- [word] = true (filled with STARTER_WORDS on first login; "Reset page" puts them back)
 	wordsSeeded = false,
 	channels = {}, -- [kind] = true/false, missing = CHANNEL_DEFAULTS
 	showOnly = false, -- true: the reverse filter, only messages with a showWords word stay (back to false at login)
@@ -54,6 +54,9 @@ local DEFAULTS = {
 	minimapHide = false,
 	minimapSwap = false, -- true: left-click shows hidden messages, right-click opens settings
 }
+for _, w in ipairs(ns.STARTER_WORDS) do
+	DEFAULTS.words[w] = true -- Fill only makes an empty table, so these come in through wordsSeeded and Reset page
+end
 ns.DEFAULTS = DEFAULTS
 
 -- Which channels are filtered when the player has not said.
