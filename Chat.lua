@@ -1,4 +1,4 @@
--- Chat: hides channel messages that carry one of the player's words (whole words, any case).
+-- Chat: hides channel messages that carry one of the player's words (whole words or parts of words, any case).
 -- Uses the game's own chat message filters, so nothing is drawn or replaced. Text the game keeps
 -- secret (some instance and combat chat) cannot be read, and is shown as normal.
 
@@ -30,21 +30,26 @@ end
 
 local GAP = "[%s%.%-_%*/|]*" -- what spammers put between letters: "w t s", "w.t.s", "w-t-s"
 
--- The pattern for a word: whole word only; with spaced, letters may be split by GAP.
-function Chat.Pattern(word, spaced)
+-- The pattern for a word: whole word only, or anywhere inside a word with part; with spaced,
+-- letters may be split by GAP.
+function Chat.Pattern(word, spaced, part)
 	local parts = {}
 	for c in word:gmatch(".") do
 		parts[#parts + 1] = Escape(c)
 	end
 	local body = table.concat(parts, spaced and GAP or "")
+	if part then
+		return body
+	end
 	return "%f[%w]" .. body .. "%f[%W]"
 end
 
--- The first word of the list found in text, or nil.
+-- The first word of the list found in text, or nil. A list value of "part" matches inside
+-- longer words too ("lockpick" in "lockpicking"); any other true value means the exact word.
 function Chat.Match(text, words, spaced)
 	local lower = text:lower()
-	for word in pairs(words) do
-		if word ~= "" and lower:find(Chat.Pattern(word, spaced)) then
+	for word, how in pairs(words) do
+		if how and word ~= "" and lower:find(Chat.Pattern(word, spaced, how == "part")) then
 			return word
 		end
 	end

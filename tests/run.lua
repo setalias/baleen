@@ -125,6 +125,22 @@ test("all caps: off by default, hides shouting when on", function()
 	eq(Chat("CHAT_MSG_CHANNEL", "ok 123 !!!", nil, nil, 36), false, "no capitals")
 end)
 
+test("exact word or part of a word, per word", function()
+	local ns = Mock.Login(Mock.DefaultState())
+	ns.db.words.lockpick = true
+	eq(Chat("CHAT_MSG_CHANNEL", "LF lockpicking", nil, nil, 41), false, "exact skips longer words")
+	ns.db.words.lockpick = "part"
+	eq(Chat("CHAT_MSG_CHANNEL", "LF lockpicking", nil, nil, 42), true, "part catches lockpicking")
+	eq(Chat("CHAT_MSG_CHANNEL", "free lockpicks", nil, nil, 43), true, "part catches lockpicks")
+	ns.Settings.Open("chat")
+	ns.Settings.window:ResetPage()
+	eq(ns.db.words.lockpick, "part", "own word kept as it is")
+	ns.db.words.wts = "part"
+	ns.Settings.window.undo = nil
+	ns.Settings.window:ResetPage()
+	eq(ns.db.words.wts, true, "starter word back to exact")
+end)
+
 test("Filter button in the group finder, in step with the settings", function()
 	local s = Mock.DefaultState()
 	s.results = { [10] = { generalPlaystyle = 4 }, [11] = { generalPlaystyle = 2 } }

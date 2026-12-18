@@ -6,7 +6,7 @@ Built for **WoW: Forever**.
 Languages: English, Deutsch, Français, Español.
 
 ## Features
-*   **Word filter.** Hides channel messages that carry a word you pick.
+*   **Word filter.** Hide messages by exact word or part of a word.
 *   **Ready to go.** WTS, carry, boost and selling are hidden from the start.
 *   **Your channels.** Trade, General, LookingForGroup, Services, yells and more.
 *   **Sneaky spellings.** Also catches "W T S", "w.t.s" and "w-t-s".

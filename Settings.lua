@@ -38,14 +38,24 @@ local function WordList(page, key, enabled)
 		end)
 		r.remove:SetHeight(20)
 		r.remove:SetPoint("RIGHT", -6, 0)
+		-- Exact word or part of a word: a click swaps it.
+		r.how = Kit.FlatButton(r, L["Exact word"], 130, function()
+			if r.value then
+				local list = ns.db[key]
+				list[r.value] = (list[r.value] == "part") and true or "part"
+				page.window:Refresh()
+			end
+		end)
+		r.how:SetHeight(20)
+		r.how:SetPoint("RIGHT", r.remove, "LEFT", -6, 0)
 		rows[i] = r
 		return r
 	end
 	-- What "Reset page" compares: the words, in order.
 	page.probes[#page.probes + 1] = function()
 		local list = {}
-		for w in pairs(ns.db[key]) do
-			list[#list + 1] = w
+		for w, how in pairs(ns.db[key]) do
+			list[#list + 1] = w .. (how == "part" and "*" or "")
 		end
 		table.sort(list)
 		return table.concat(list, " ")
@@ -61,9 +71,12 @@ local function WordList(page, key, enabled)
 				local r = Row(i)
 				r.value = w
 				r.word:SetText(Kit.EscapeText(w))
+				local part = ns.db[key][w] == "part"
+				r.how.label:SetText(part and L["Part of a word"] or L["Exact word"])
 				local active = not enabled or enabled()
 				r:SetAlpha(active and 1 or 0.4)
 				r.remove:SetEnabled(active)
+				r.how:SetEnabled(active)
 			end
 			for i = #words + 1, #rows do
 				rows[i]:Hide()
@@ -129,7 +142,7 @@ local function BuildChat(page)
 			page.window:Refresh()
 		end)
 
-	page:Section(L["Words to hide"], L["whole words, any case"])
+	page:Section(L["Words to hide"], L["any case"])
 	page:Edit(L["Add a word"], L["Type it and press Enter."], function()
 		return ""
 	end, function(text)

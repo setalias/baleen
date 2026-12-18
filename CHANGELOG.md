@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Each word can match the exact word or any word that contains it ("lockpick" in "lockpicking").
+
 ## 0.1.0
 
 First version.
