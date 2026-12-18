@@ -56,7 +56,7 @@ ns.DEFAULTS = DEFAULTS
 
 -- Which channels are filtered when the player has not said.
 ns.CHANNEL_DEFAULTS = { trade = true, general = true, lfg = true, services = true, defense = false,
-	other = false, say = false, yell = false }
+	other = false, say = false, yell = true }
 
 local function Fill(db, defaults)
 	for key, value in pairs(defaults) do

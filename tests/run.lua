@@ -34,10 +34,11 @@ test("spaced spellings off: only the plain word", function()
 	eq(Chat("CHAT_MSG_CHANNEL", "wts", nil, nil, 2), true, "plain")
 end)
 
-test("channels: LocalDefense off by default, Say off, Trade on", function()
+test("channels: LocalDefense off by default, Say off, Yell and Trade on", function()
 	local ns = Mock.Login(Mock.DefaultState())
 	eq(Chat("CHAT_MSG_CHANNEL", "wts", nil, "LocalDefense - Elwynn", 1), false, "defense")
 	eq(Chat("CHAT_MSG_SAY", "wts", nil, "", 2), false, "say")
+	eq(Chat("CHAT_MSG_YELL", "Selling Fiery 5g/Crusader 20g, my mats", nil, "", 5), true, "sales yell")
 	ns.db.channels.trade = false
 	eq(Chat("CHAT_MSG_CHANNEL", "wts", nil, nil, 3), false, "trade turned off")
 	eq(ns.Chat.Kind("CHAT_MSG_CHANNEL", "4. LookingForGroup"), "lfg", "lfg kind")
