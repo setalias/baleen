@@ -3,6 +3,7 @@
 local _, ns = ...
 ns.AddLocale("deDE", {
 	["Add a word"] = "Wort hinzufügen",
+	["Ads with a <Guild Name> tag or two recruiting words."] = "Werbung mit einem <Gildenname> oder zwei Werbewörtern.",
 	["Also hides \"W T S\", \"w.t.s\" and \"w-t-s\"."] = "Blendet auch \"W T S\", \"w.t.s\" und \"w-t-s\" aus.",
 	["Back to hiding messages with your words."] = "Wieder werden Nachrichten mit deinen Wörtern ausgeblendet.",
 	["Catch spaced spellings"] = "Getrennte Schreibweisen erkennen",
@@ -24,6 +25,7 @@ ns.AddLocale("deDE", {
 	["Hidden messages"] = "Ausgeblendete Nachrichten",
 	["Hidden since you logged in: %d"] = "Ausgeblendet seit dem Einloggen: %d",
 	["Hide channel messages with words you pick."] = "Blendet Kanalnachrichten mit deinen Wörtern aus.",
+	["Hide guild recruitment"] = "Gildenwerbung ausblenden",
 	["Hide listings by playstyle in Looking For Group."] = "Blendet Einträge in der Gruppensuche nach Spielstil aus.",
 	["Hide messages in all caps"] = "Nachrichten in Großbuchstaben ausblenden",
 	["Hide messages with my words"] = "Nachrichten mit meinen Wörtern ausblenden",
@@ -73,6 +75,7 @@ ns.AddLocale("deDE", {
 	["all caps"] = "Großbuchstaben",
 	["any case"] = "Groß/klein egal",
 	["by playstyle"] = "nach Spielstil",
+	["guild recruitment"] = "Gildenwerbung",
 	["not trade talk"] = "kein Handel",
 	["only show messages with a word, again to go back"] = "nur Nachrichten mit einem Wort zeigen, nochmal zum Zurückschalten",
 	["only these get through"] = "nur diese kommen durch",

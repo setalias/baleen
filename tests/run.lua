@@ -156,6 +156,18 @@ test("trade talk only: keeps trading, hides chatter, Trade only", function()
 	eq(ns.Chat.log[#ns.Chat.log].why, "not trade talk", "logged with its reason")
 end)
 
+test("guild recruitment: tag or two words, off by default, beats trade talk", function()
+	local ns = Mock.Login(Mock.DefaultState())
+	local ad = "<Seal Team Six> Legendary OG PvP Guild: We're looking to recruit skilled players for premade teams. PST!"
+	eq(Chat("CHAT_MSG_CHANNEL", ad, nil, nil, 61), false, "off by default")
+	ns.db.recruit = true
+	ns.db.tradeOnly = true
+	eq(Chat("CHAT_MSG_CHANNEL", ad, nil, nil, 62), true, "tagged ad hidden")
+	eq(ns.Chat.log[#ns.Chat.log].why, "guild recruitment", "reason")
+	eq(Chat("CHAT_MSG_CHANNEL", "Casual guild recruiting all classes for MC", nil, nil, 63), true, "words ad hidden")
+	eq(Chat("CHAT_MSG_CHANNEL", "anyone know a good guild? buying linen 1g", nil, nil, 64), false, "one word stays")
+end)
+
 test("Filter button in the group finder, in step with the settings", function()
 	local s = Mock.DefaultState()
 	s.results = { [10] = { generalPlaystyle = 4 }, [11] = { generalPlaystyle = 2 } }

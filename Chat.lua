@@ -135,6 +135,37 @@ function Chat.LooksLikeTrade(text)
 	return false
 end
 
+-- Words of guild recruitment ads. One alone is normal chat; two make an ad.
+local RECRUIT_WORDS = {}
+for w in ([[recruit recruits recruiting recruitment guild guilds core progression prog premade premades
+	members roster apply applications discord social casual hardcore raiders]]):gmatch("%S+") do
+	RECRUIT_WORDS[w] = true
+end
+local RECRUIT_PHRASES = { "raid team", "raid teams", "pvp team", "looking for members", "looking for players",
+	"all classes", "new and returning" }
+
+-- True when a line is a guild recruitment ad: a guild tag like <Seal Team Six>, or two recruiting
+-- words or phrases.
+function Chat.IsRecruitment(text)
+	local plain = text:gsub("|H.-|h.-|h", "")
+	if plain:find("<%a[%w%s'%-]+>") then
+		return true
+	end
+	local lower = plain:lower()
+	local found = 0
+	for w in pairs(RECRUIT_WORDS) do
+		if lower:find("%f[%w]" .. w .. "%f[%W]") then
+			found = found + 1
+		end
+	end
+	for _, phrase in ipairs(RECRUIT_PHRASES) do
+		if lower:find(phrase, 1, true) then
+			found = found + 1
+		end
+	end
+	return found >= 2
+end
+
 -- True when a message shouts: at least 8 letters and none of them lower case. Links, colour codes
 -- and textures are left out first, so "LFM [Onyxia's Lair]" still counts as capitals.
 function Chat.AllCaps(text)
@@ -169,6 +200,9 @@ function Chat.Decide(event, text, author, channelName, now)
 	local word = Chat.Match(text, db.words, db.spaced)
 	if word then
 		return true, kind, word
+	end
+	if db.recruit and Chat.IsRecruitment(text) then
+		return true, kind, L["guild recruitment"]
 	end
 	if db.tradeOnly and kind == "trade" and not Chat.LooksLikeTrade(text) then
 		return true, kind, L["not trade talk"]

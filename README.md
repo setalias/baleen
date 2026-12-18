@@ -10,6 +10,7 @@ Languages: English, Deutsch, Français, Español.
 *   **Ready to go.** WTS, carry, boost and selling are hidden from the start.
 *   **Your channels.** Trade, General, LookingForGroup, Services, yells and more.
 *   **Sneaky spellings.** Also catches "W T S", "w.t.s" and "w-t-s".
+*   **Guild ads.** Optionally hide guild recruitment messages.
 *   **Trade talk only.** Optionally hide Trade chatter that sells nothing.
 *   **Caps filter.** Optionally hide messages shouted in all capitals.
 *   **Repeat filter.** Optionally hide the same ad posted again and again.

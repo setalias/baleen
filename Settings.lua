@@ -158,6 +158,11 @@ local function BuildChat(page)
 	end, function(v)
 		ns.db.spaced = v and true or false
 	end)
+	page:Check(L["Hide guild recruitment"], L["Ads with a <Guild Name> tag or two recruiting words."], function()
+		return ns.db.recruit == true
+	end, function(v)
+		ns.db.recruit = v and true or false
+	end, Hiding)
 	page:Check(L["Trade talk only"], L["In Trade, hide chatter with no item link, price or trade word."], function()
 		return ns.db.tradeOnly == true
 	end, function(v)

@@ -3,6 +3,7 @@
 local _, ns = ...
 ns.AddLocale("frFR", {
 	["Add a word"] = "Ajouter un mot",
+	["Ads with a <Guild Name> tag or two recruiting words."] = "Annonces avec une balise <Nom de guilde> ou deux mots de recrutement.",
 	["Also hides \"W T S\", \"w.t.s\" and \"w-t-s\"."] = "Masque aussi \"W T S\", \"w.t.s\" et \"w-t-s\".",
 	["Back to hiding messages with your words."] = "Retour au masquage des messages avec vos mots.",
 	["Catch spaced spellings"] = "Repérer les écritures espacées",
@@ -24,6 +25,7 @@ ns.AddLocale("frFR", {
 	["Hidden messages"] = "Messages masqués",
 	["Hidden since you logged in: %d"] = "Masqués depuis votre connexion : %d",
 	["Hide channel messages with words you pick."] = "Masque les messages des canaux qui contiennent vos mots.",
+	["Hide guild recruitment"] = "Masquer le recrutement de guilde",
 	["Hide listings by playstyle in Looking For Group."] = "Masque les groupes de la recherche selon leur style de jeu.",
 	["Hide messages in all caps"] = "Masquer les messages en majuscules",
 	["Hide messages with my words"] = "Masquer les messages avec mes mots",
@@ -73,6 +75,7 @@ ns.AddLocale("frFR", {
 	["all caps"] = "majuscules",
 	["any case"] = "sans tenir compte de la casse",
 	["by playstyle"] = "par style de jeu",
+	["guild recruitment"] = "recrutement de guilde",
 	["not trade talk"] = "pas du commerce",
 	["only show messages with a word, again to go back"] = "n'afficher que les messages avec un mot, encore pour revenir",
 	["only these get through"] = "seuls ceux-ci passent",
