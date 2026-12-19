@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Group finder: hides groups whose note sells loot or runs (WTS, "75g") whatever playstyle they picked. On by default, "Hide sales in group notes".
+
 - Fixed: the "Baleen tried to call the protected function Search" error after posting a group. Baleen no longer touches the game's search dropdowns: a Search again button searches your last category and dungeons instead, and filter changes search again from your click.
 
 - Group finder: role filter. Players show when they signed up for a role you picked; groups show when they have an open spot for one.

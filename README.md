@@ -16,7 +16,7 @@ Languages: English, Deutsch, Français, Español.
 *   **Repeat filter.** Optionally hide the same ad posted again and again.
 *   **Show only.** Flip it to see just the messages you are looking for.
 *   **Hidden log.** See everything that was hidden since you logged in.
-*   **Group filter.** Hide groups by playstyle, like Carry Offered.
+*   **Group filter.** Hide carry runs, and sale runs that hide in the note.
 *   **Role, class, level.** Find just tanks, healers or groups that need you.
 *   **Filter button.** Right on the Looking For Group window.
 *   **Search again.** Your last category and dungeons with one click.

@@ -279,6 +279,13 @@ local function BuildGroups(page)
 			ns.Groups.Changed()
 		end)
 	end
+	local saleNote = L["Groups that say Relaxed but sell loot or runs in their note (WTS, 75g)."]
+	page:Check(L["Hide sales in group notes"], saleNote, function()
+			return ns.db.hideSaleNotes ~= false
+		end, function(v)
+			ns.db.hideSaleNotes = v and true or false
+			ns.Groups.Changed()
+		end)
 	page:Section(L["Role"], L["players who play it, groups that need it"])
 	for _, r in ipairs(ns.Groups.ROLES) do
 		local key = r[1]

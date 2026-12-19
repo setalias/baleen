@@ -125,6 +125,30 @@ function Groups.HidesPoster(who)
 	return false
 end
 
+-- Words in a group note that mean the run is for sale.
+local SALE_WORDS = {}
+for w in ([[wts selling sell sells sale buyer buyers carry carries carrying boost boosting boosts tribute
+	gdkp]]):gmatch("%S+") do
+	SALE_WORDS[w] = true
+end
+
+-- True when a listing's note sells something: a sale word, or a price like "75g" or "45 gold".
+function Groups.SaleNote(comment)
+	if type(comment) ~= "string" or comment == "" or Kit.IsSecret(comment) then
+		return false
+	end
+	local lower = comment:lower()
+	if lower:find("%f[%w]%d+%s*g%f[%A]") or lower:find("%f[%w]%d+%s*gold") or lower:find("%f[%w]%d+%s*k%s*g") then
+		return true
+	end
+	for w in pairs(SALE_WORDS) do
+		if lower:find("%f[%w]" .. w .. "%f[%W]") then
+			return true
+		end
+	end
+	return false
+end
+
 -- The roles, in the game's order: key, label.
 Groups.ROLES = { { "tank", L["Tank"] }, { "healer", L["Healer"] }, { "dps", L["Damage"] } }
 
@@ -181,7 +205,8 @@ function Groups.Filter(results)
 	for i = #results, 1, -1 do
 		local id = results[i]
 		local info = C_LFGList.GetSearchResultInfo(id)
-		local hide = info and not info.hasSelf and Groups.IsHidden(info.generalPlaystyle)
+		local hide = info and not info.hasSelf and (Groups.IsHidden(info.generalPlaystyle)
+			or (db.hideSaleNotes ~= false and Groups.SaleNote(info.comment)))
 		if info and not info.hasSelf and not hide and posters then
 			local who = Poster(id, info)
 			hide = Groups.HidesPoster(who) or (next(ns.db.hideRoles) ~= nil and Groups.HidesRoles(id, info, who))
@@ -406,6 +431,13 @@ local function MakePanel()
 		y = y - 24
 	end
 	y = math.min(y, left) - 6
+	Box(12, y, L["Hide sales in group notes"], function()
+		return ns.db.hideSaleNotes ~= false
+	end, function(on)
+		ns.db.hideSaleNotes = on and true or false
+		Groups.Changed()
+	end)
+	y = y - 30
 	local level = Kit.Text(panel, 12, C.gold)
 	level:SetPoint("TOPLEFT", 12, y - 4)
 	level:SetText(L["Level"])

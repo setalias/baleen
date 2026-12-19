@@ -47,6 +47,7 @@ local DEFAULTS = {
 	repeats = false, -- hide the same message from the same player again within 2 minutes
 	groupsOn = true, -- the group finder filter's power button
 	hideStyles = {}, -- [playstyle value] = true: hidden in the group finder
+	hideSaleNotes = true, -- hide listings whose note sells something ("WTS tribute loot 75g")
 	hideRoles = {}, -- ["tank"|"healer"|"dps"] = true: players who only play hidden roles, groups that only need them
 	hideClasses = {}, -- [class file name] = true: listings by this class hidden (a group's leader, or the player)
 	minLevel = 0, -- listings below this level hidden (0 = any; a group's leader, or the player)

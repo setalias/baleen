@@ -230,6 +230,23 @@ test("group finder: role filter, healers and groups with a healer spot open only
 	eq(table.concat(results, ","), "2,3,7", "healers and groups with a healer spot only")
 end)
 
+test("group finder: sale notes hidden whatever the playstyle", function()
+	local s = Mock.DefaultState()
+	s.results = {
+		[1] = { generalPlaystyle = 2, numMembers = 2, comment = "WTS Tribute Chest Loot. 75g all weapons. 45 gold for all other items" },
+		[2] = { generalPlaystyle = 2, numMembers = 2, comment = "chill run, need heals" },
+		[3] = { generalPlaystyle = 2, numMembers = 2 },
+	}
+	local ns = Mock.Login(s)
+	local results = { 1, 2, 3 }
+	ns.Groups.Filter(results)
+	eq(table.concat(results, ","), "2,3", "sale note hidden by default")
+	ns.db.hideSaleNotes = false
+	results = { 1, 2, 3 }
+	ns.Groups.Filter(results)
+	eq(#results, 3, "off shows it")
+end)
+
 test("Filter button in the group finder, in step with the settings", function()
 	local s = Mock.DefaultState()
 	s.results = { [10] = { generalPlaystyle = 4 }, [11] = { generalPlaystyle = 2 } }
