@@ -219,14 +219,31 @@ local function BuildChat(page)
 	WordList(page, "showWords", Showing)
 
 	page:Section(L["Channels"], L["where Baleen filters"])
+	local labels = {}
 	for _, c in ipairs(CHANNELS) do
 		local kind = c[1]
+		labels[kind] = c[2]
 		page:Check(c[2], nil, function()
 			return ns.Chat.ChannelOn(kind)
 		end, function(v)
 			ns.db.channels[kind] = v and true or false
 		end)
 	end
+	-- The channel numbers chat shows, and which row above each one follows.
+	local seen = page:Text("", 12, Kit.COLORS.dim)
+	page:Add({
+		refresh = function()
+			local list = {}
+			for name, kind in pairs(ns.Chat.seen) do
+				list[#list + 1] = ("%s  >  %s"):format(Kit.EscapeText(name), labels[kind] or kind)
+			end
+			table.sort(list)
+			seen.fs:SetText(#list > 0 and (L["Your channels:"] .. "\n" .. table.concat(list, "\n")) or "")
+		end,
+		place = function(y)
+			return y
+		end,
+	})
 
 	page:Section(L["Minimap"])
 	page:Check(L["Show the minimap button"], nil, function()

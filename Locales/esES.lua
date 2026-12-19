@@ -85,6 +85,7 @@ ns.AddLocale("esES", {
 	["Words to hide"] = "Palabras a ocultar",
 	["Words to show"] = "Palabras a mostrar",
 	["Yell"] = "Gritar",
+	["Your channels:"] = "Tus canales:",
 	["Your listing"] = "Tu anuncio",
 	["all caps"] = "mayúsculas",
 	["any case"] = "sin importar mayúsculas",

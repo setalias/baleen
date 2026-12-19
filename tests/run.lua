@@ -196,6 +196,18 @@ test("group finder: class and level filters, unknown kept, Show all clears", fun
 	assert(not ns.lastError, tostring(ns.lastError))
 end)
 
+test("misses from Org: repeats with other spacing, guild ad without a tag, channels heard", function()
+	local ns = Mock.Login(Mock.DefaultState())
+	ns.db.repeats, ns.db.recruit = true, true
+	ns.db.words.wts = nil
+	local link = "|cffa335ee|Hitem:1|h[Kang the Decapitator]|h|r"
+	eq(Chat("CHAT_MSG_CHANNEL", "wts " .. link .. " 60g", "Rakuri", nil, 71), false, "first shown")
+	eq(Chat("CHAT_MSG_CHANNEL", "wts " .. link .. "60g", "Rakuri", nil, 72), true, "same ad, other spacing")
+	local ad = "PrettyPinkPonies is a one man guild looking for a second man (or woman). I got one guild tab."
+	eq(Chat("CHAT_MSG_CHANNEL", ad, "Ransyd", nil, 73), true, "guild ad without a tag")
+	eq(ns.Chat.seen["2. Trade - City"], "trade", "channel heard")
+end)
+
 test("Filter button in the group finder, in step with the settings", function()
 	local s = Mock.DefaultState()
 	s.results = { [10] = { generalPlaystyle = 4 }, [11] = { generalPlaystyle = 2 } }

@@ -85,6 +85,7 @@ ns.AddLocale("frFR", {
 	["Words to hide"] = "Mots à masquer",
 	["Words to show"] = "Mots à afficher",
 	["Yell"] = "Crier",
+	["Your channels:"] = "Vos canaux :",
 	["Your listing"] = "Votre annonce",
 	["all caps"] = "majuscules",
 	["any case"] = "sans tenir compte de la casse",

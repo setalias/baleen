@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Hide repeated messages now catches the same ad with different spacing.
+- Guild recruitment catches more ads without a <Guild Name> tag ("guild" plus "looking for", "join", "guild tab" and the like).
+- The Channels section lists the channels you hear this session and which row each one follows.
+
 - Fixed: posting a group could stop the game's own search afterwards ("Baleen tried to call the protected function Search"). The listing tab is no longer filled in; a Post again button relists your last group (dungeons, playstyle, voice chat, roles) with one click instead. The group note is not carried over.
 
 - Group finder: hide listings by class and by level range (the player, or a group's leader), from the Filter button or settings.

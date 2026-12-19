@@ -14,6 +14,7 @@ local REPEAT_SECONDS = 120
 
 Chat.log = {} -- { { time, channel, author, text, why }, ... } oldest first
 Chat.hiddenCount = 0
+Chat.seen = {} -- [channel as chat shows it, "4. World"] = kind: the channels heard this session
 
 local decided = {} -- [lineID] = true/false: one answer per message, though every chat tab asks
 local decidedOrder = {}
@@ -138,11 +139,12 @@ end
 -- Words of guild recruitment ads. One alone is normal chat; two make an ad.
 local RECRUIT_WORDS = {}
 for w in ([[recruit recruits recruiting recruitment guild guilds core progression prog premade premades
-	members roster apply applications discord social casual hardcore raiders]]):gmatch("%S+") do
+	member members roster apply applications discord social casual hardcore raiders join joining invite invites
+	trial probationary]]):gmatch("%S+") do
 	RECRUIT_WORDS[w] = true
 end
-local RECRUIT_PHRASES = { "raid team", "raid teams", "pvp team", "looking for members", "looking for players",
-	"all classes", "new and returning" }
+local RECRUIT_PHRASES = { "raid team", "raid teams", "pvp team", "looking for", "all classes", "new and returning",
+	"guild tab", "guild bank", "guild perks" }
 
 -- True when a line is a guild recruitment ad: a guild tag like <Seal Team Six>, or two recruiting
 -- words or phrases.
@@ -211,7 +213,9 @@ function Chat.Decide(event, text, author, channelName, now)
 		return true, kind, L["all caps"]
 	end
 	if db.repeats and type(author) == "string" then
-		local key = author .. "\n" .. text
+		-- Same words, any spacing, case or link colours: "wts [X] 60g" and "wts [X]60g" are one ad.
+		local key = author .. "\n" .. text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h", "")
+			:gsub("|h", ""):gsub("%s+", ""):lower()
 		local seen = lastSeen[key]
 		lastSeen[key] = now
 		if seen and now - seen < REPEAT_SECONDS then
@@ -233,6 +237,10 @@ local function Filter(_, event, text, author, _, channelString, _, _, _, _, chan
 	local channelName = channelBaseName
 	if type(channelName) ~= "string" or channelName == "" then
 		channelName = channelString
+	end
+	if event == "CHAT_MSG_CHANNEL" and type(channelString) == "string" and not Kit.IsSecret(channelString)
+		and not Chat.seen[channelString] then
+		Chat.seen[channelString] = Chat.Kind(event, channelName)
 	end
 	local ok, hide, kind, why, quiet = pcall(Chat.Decide, event, text, author, channelName, GetTime())
 	hide = ok and hide or false

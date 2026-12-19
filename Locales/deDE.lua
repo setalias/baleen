@@ -85,6 +85,7 @@ ns.AddLocale("deDE", {
 	["Words to hide"] = "Auszublendende Wörter",
 	["Words to show"] = "Zu zeigende Wörter",
 	["Yell"] = "Schreien",
+	["Your channels:"] = "Deine Kanäle:",
 	["Your listing"] = "Dein Eintrag",
 	["all caps"] = "Großbuchstaben",
 	["any case"] = "Groß/klein egal",
