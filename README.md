@@ -19,7 +19,7 @@ Languages: English, Deutsch, Français, Español.
 *   **Group filter.** Hide groups by playstyle, like Carry Offered.
 *   **Role, class, level.** Find just tanks, healers or groups that need you.
 *   **Filter button.** Right on the Looking For Group window.
-*   **Remembers your search.** Same category and dungeons when you come back.
+*   **Search again.** Your last category and dungeons with one click.
 *   **Post again.** Relist your last group with one click.
 
 ## Getting started

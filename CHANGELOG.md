@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: the "Baleen tried to call the protected function Search" error after posting a group. Baleen no longer touches the game's search dropdowns: a Search again button searches your last category and dungeons instead, and filter changes search again from your click.
+
 - Group finder: role filter. Players show when they play a role you picked; groups show when they still need one (no tank, no healer, fewer than 3 damage).
 
 - Hide repeated messages now catches the same ad with different spacing.

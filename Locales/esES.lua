@@ -3,6 +3,7 @@
 local _, ns = ...
 ns.AddLocale("esES", {
 	["A Post again button posts your last dungeons, playstyle, voice chat and roles."] = "Un botón para publicar de nuevo publica tus últimas mazmorras, estilo de juego, chat de voz y roles.",
+	["A Search again button searches your last category and dungeons."] = "Un botón Buscar de nuevo busca tu última categoría y mazmorras.",
 	["Add a word"] = "Añadir una palabra",
 	["Ads with a <Guild Name> tag or two recruiting words."] = "Anuncios con una etiqueta <Nombre de hermandad> o dos palabras de reclutamiento.",
 	["Also hides \"W T S\", \"w.t.s\" and \"w-t-s\"."] = "También oculta \"W T S\", \"w.t.s\" y \"w-t-s\".",
@@ -53,7 +54,6 @@ ns.AddLocale("esES", {
 	["Only show messages with these words"] = "Mostrar solo mensajes con estas palabras",
 	["Only showing messages with your words."] = "Solo se muestran mensajes con tus palabras.",
 	["Only showing messages with your words. /baleen only to go back."] = "Solo se muestran mensajes con tus palabras. /baleen only para volver.",
-	["Opens on the same category and dungeons, and searches right away."] = "Se abre con la misma categoría y mazmorras, y busca al momento.",
 	["Other"] = "Otro",
 	["Other channels (custom and world)"] = "Otros canales (propios y mundo)",
 	["Paladin"] = "Paladín",
@@ -69,6 +69,7 @@ ns.AddLocale("esES", {
 	["Role"] = "Rol",
 	["Say"] = "Decir",
 	["Search"] = "Búsqueda",
+	["Search again"] = "Buscar de nuevo",
 	["Services"] = "Servicios",
 	["Settings"] = "Ajustes",
 	["Shaman"] = "Chamán",

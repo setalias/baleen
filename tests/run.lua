@@ -249,7 +249,7 @@ test("ChatFilter test build settings come over", function()
 	eq(ns.db.words.wts, nil, "no starter words over the old list")
 end)
 
-test("remembers the dropdowns and searches when the window opens", function()
+test("remembers the dropdowns; Search again searches without touching them", function()
 	_G.LFGBrowseFrame = nil
 	local ns = Mock.Login(Mock.DefaultState())
 	local F = CreateFrame("Frame", "LFGBrowseFrame")
@@ -264,8 +264,8 @@ test("remembers the dropdowns and searches when the window opens", function()
 	function act:ValueSetSelected(id) table.insert(self.selectedValues, id); self:UpdateHeader() end
 	function act:SetEnabled() end
 	F.CategoryDropdown, F.ActivityDropdown = cat, act
-	local searches = 0
-	_G.LFGBrowse_DoSearch = function() searches = searches + 1 end
+	local searched
+	_G.C_LFGList.Search = function(c, _, _, _, _, _, ids) searched = { c = c, ids = ids } end -- restricted-ok: mock
 	Mock.Fire("ADDON_LOADED", "Blizzard_GroupFinder_VanillaStyle")
 	F:Show()
 	cat:SetValue(2)
@@ -279,13 +279,18 @@ test("remembers the dropdowns and searches when the window opens", function()
 	wipe(act.selectedValues)
 	act:UpdateHeader()
 	eq(#ns.db.lastActivities, 2, "a reset while closed is not saved")
-	local before = searches
 	F:Show()
 	local script = F:GetScript("OnShow")
 	if script then script(F) end
-	eq(cat:GetValue(), 2, "category back")
-	eq(table.concat(act.selectedValues, ","), "101,102", "activities back")
-	assert(searches > before, "searched")
+	eq(cat:GetValue(), 0, "dropdown left alone")
+	ns.Groups.Search(ns.db.lastCategory, ns.db.lastActivities)
+	eq(searched.c, 2, "searched the last category")
+	eq(table.concat(searched.ids, ","), "101,102", "and dungeons")
+	eq(#act.selectedValues, 0, "dropdown still untouched")
+	searched = nil
+	ns.db.hideStyles[2] = true
+	ns.Groups.Changed()
+	eq(searched and searched.c, 2, "a filter change searches again")
 	assert(not ns.lastError, tostring(ns.lastError))
 end)
 

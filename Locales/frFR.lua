@@ -3,6 +3,7 @@
 local _, ns = ...
 ns.AddLocale("frFR", {
 	["A Post again button posts your last dungeons, playstyle, voice chat and roles."] = "Un bouton Republier publie vos derniers donjons, style de jeu, discussion vocale et rôles.",
+	["A Search again button searches your last category and dungeons."] = "Un bouton Rechercher à nouveau cherche votre dernière catégorie et vos derniers donjons.",
 	["Add a word"] = "Ajouter un mot",
 	["Ads with a <Guild Name> tag or two recruiting words."] = "Annonces avec une balise <Nom de guilde> ou deux mots de recrutement.",
 	["Also hides \"W T S\", \"w.t.s\" and \"w-t-s\"."] = "Masque aussi \"W T S\", \"w.t.s\" et \"w-t-s\".",
@@ -53,7 +54,6 @@ ns.AddLocale("frFR", {
 	["Only show messages with these words"] = "N'afficher que les messages avec ces mots",
 	["Only showing messages with your words."] = "Seuls les messages avec vos mots sont affichés.",
 	["Only showing messages with your words. /baleen only to go back."] = "Seuls les messages avec vos mots sont affichés. /baleen only pour revenir.",
-	["Opens on the same category and dungeons, and searches right away."] = "S'ouvre sur la même catégorie et les mêmes donjons, et lance la recherche.",
 	["Other"] = "Autre",
 	["Other channels (custom and world)"] = "Autres canaux (personnalisés et monde)",
 	["Paladin"] = "Paladin",
@@ -69,6 +69,7 @@ ns.AddLocale("frFR", {
 	["Role"] = "Rôle",
 	["Say"] = "Dire",
 	["Search"] = "Recherche",
+	["Search again"] = "Rechercher à nouveau",
 	["Services"] = "Services",
 	["Settings"] = "Paramètres",
 	["Shaman"] = "Chaman",

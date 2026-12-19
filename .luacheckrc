@@ -28,7 +28,7 @@ read_globals = {
 	"LFGBrowseFrame",
 	"LFGBrowseFrameActivityDropdown",
 	"LFGBrowseUtil_SortSearchResults",
-	"LFGBrowse_DoSearch",
+	"LFGUtil_GetFilteredActivities",
 	"LFGListingActivityView_OnPlayStyleSelectedInternal",
 	"LFGListingActivityView_UpdateActivities",
 	"LFGListingFrame",

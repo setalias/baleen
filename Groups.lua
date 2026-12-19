@@ -190,18 +190,57 @@ function Groups.Filter(results)
 	end
 end
 
--- Shows the last search again with the current filter (no new search is sent).
+-- ----------------------------------------------------------------- searching
+-- Baleen never writes into the game's group finder (its dropdowns, its result list): addon writes
+-- there tainted the game's own search after posting a group (ADDON_ACTION_BLOCKED on Search). Our
+-- searches go straight to the game from the player's own click; the game shows the results itself.
+
+-- The search the window shows: its own dropdowns when set, else the last one Baleen ran or saw.
+function Groups.CurrentSearch()
+	local cat = LFGBrowseFrame and LFGBrowseFrame.CategoryDropdown
+	local act = LFGBrowseFrame and LFGBrowseFrame.ActivityDropdown
+	local category = type(cat) == "table" and cat.GetValue and cat:GetValue() or 0
+	if type(category) == "number" and category > 0 then
+		local list = {}
+		for i, id in ipairs(type(act) == "table" and type(act.selectedValues) == "table" and act.selectedValues or {}) do
+			list[i] = id
+		end
+		return category, list
+	end
+	return Groups.lastCategory or ns.db.lastCategory or 0, Groups.lastActivities or ns.db.lastActivities or {}
+end
+
+-- Sends a search to the game. Only from a click or key press (the game requires one).
+function Groups.Search(category, activities)
+	if type(category) ~= "number" or category <= 0 or not C_LFGList.Search then -- restricted-ok: existence check
+		return
+	end
+	local ids = {}
+	for i, id in ipairs(activities or {}) do
+		ids[i] = id
+	end
+	if #ids == 0 and type(LFGUtil_GetFilteredActivities) == "function" then
+		local ok, all = pcall(LFGUtil_GetFilteredActivities, category)
+		if ok and type(all) == "table" then
+			ids = all
+		end
+	end
+	Groups.lastCategory, Groups.lastActivities = category, ids
+	C_LFGList.Search(category, 0, 0, nil, false, nil, ids) -- restricted-ok: only called from a click
+end
+
+-- Applies a filter change: searches again from the player's click, so the list shows it.
 function Groups.Refresh()
-	if LFGBrowseFrame and LFGBrowseFrame:IsShown() and LFGBrowseFrame.UpdateResultList then
-		LFGBrowseFrame:UpdateResultList()
+	if LFGBrowseFrame and LFGBrowseFrame:IsShown() then
+		local category, activities = Groups.CurrentSearch()
+		local ok, err = pcall(Groups.Search, category, activities)
+		if not ok then
+			ns.Fault(err)
+		end
 	end
 end
 
--- ----------------------------------------------------------------- remembered search
-
-local restoring = false
-
--- Saves what the player picks in the two dropdowns (not the game's own reset when the window closes).
+-- Saves what the player picks in the two dropdowns (read only: the hooks never write back).
 local function WatchDropdowns()
 	local cat, act = LFGBrowseFrame.CategoryDropdown, LFGBrowseFrame.ActivityDropdown
 	if type(cat) ~= "table" or type(act) ~= "table" or Groups.watching then
@@ -209,12 +248,12 @@ local function WatchDropdowns()
 	end
 	Groups.watching = true
 	hooksecurefunc(cat, "SetValue", function(_, value)
-		if not restoring and type(value) == "number" and value > 0 then
+		if type(value) == "number" and value > 0 then
 			ns.db.lastCategory = value
 		end
 	end)
 	hooksecurefunc(act, "UpdateHeader", function(self)
-		if restoring or not LFGBrowseFrame:IsShown() or type(self.selectedValues) ~= "table" then
+		if not LFGBrowseFrame:IsShown() or type(self.selectedValues) ~= "table" then
 			return
 		end
 		local list = {}
@@ -225,33 +264,17 @@ local function WatchDropdowns()
 	end)
 end
 
--- When the window opens: the last category and activities come back, and a search runs (this is
--- still the player's click or key press that opened the window).
-function Groups.Restore()
-	local db = ns.db
-	local cat, act = LFGBrowseFrame.CategoryDropdown, LFGBrowseFrame.ActivityDropdown
-	if not db.rememberSearch or type(cat) ~= "table" or type(act) ~= "table" or (db.lastCategory or 0) <= 0 then
-		return
-	end
-	restoring = true
-	local ok, err = pcall(function()
-		if cat:GetValue() ~= db.lastCategory then
-			cat:SetValue(db.lastCategory)
+-- The "Search again" button's tooltip text: the remembered dungeons.
+function Groups.LastSearchText()
+	local names = {}
+	for _, id in ipairs(ns.db.lastActivities or {}) do
+		local ok, info = pcall(C_LFGList.GetActivityInfoTable, id)
+		local name = ok and type(info) == "table" and (info.fullName or info.shortName)
+		if type(name) == "string" then
+			names[#names + 1] = name
 		end
-		act:ValueReset()
-		for _, id in ipairs(db.lastActivities) do
-			act:ValueSetSelected(id, true)
-		end
-		act:SetEnabled(true)
-	end)
-	restoring = false
-	if not ok then
-		ns.Fault(err)
-		return
 	end
-	if LFGBrowseFrame.searching ~= true and type(LFGBrowse_DoSearch) == "function" then
-		LFGBrowse_DoSearch() -- restricted-ok: runs inside the click or key press that opened the window
-	end
+	return #names > 0 and table.concat(names, ", ") or nil
 end
 
 -- ----------------------------------------------------------------- the Filter button
@@ -289,19 +312,24 @@ local function LevelBox(parent, key)
 	box:SetJustifyH("CENTER")
 	Kit.Tex(box, C.row):SetAllPoints()
 	Kit.Outline(box, C.border)
-	local function Apply()
+	local function Apply(quiet)
 		local n = tonumber(box:GetText()) or 0
 		n = math.max(0, math.min(n, Groups.MaxLevel()))
-		ns.db[key] = n
-		Groups.Changed()
+		if ns.db[key] ~= n then
+			ns.db[key] = n
+			Groups.Changed(quiet)
+		end
 	end
 	box:SetScript("OnEnterPressed", function()
+		Apply(false) -- the key press lets the new search through
 		box:ClearFocus()
 	end)
 	box:SetScript("OnEscapePressed", function()
 		box:ClearFocus()
 	end)
-	box:SetScript("OnEditFocusLost", Apply)
+	box:SetScript("OnEditFocusLost", function()
+		Apply(true)
+	end)
 	function box.Paint()
 		if not box:HasFocus() then
 			local n = ns.db[key] or 0
@@ -402,7 +430,9 @@ local function MakePanel()
 end
 
 -- Brings the checklist, the button and the settings window up to date, and the list too.
-function Groups.Changed()
+-- quiet: no new search (for changes that may not come from a click, like a slider drag or a box
+-- losing focus; the game only allows a search inside a click or key press).
+function Groups.Changed(quiet)
 	if panel then
 		for _, cb in ipairs(panel.boxes) do
 			cb.Paint()
@@ -411,7 +441,9 @@ function Groups.Changed()
 			box.Paint()
 		end
 	end
-	Groups.Refresh()
+	if not quiet then
+		Groups.Refresh()
+	end
 	ButtonText()
 	if ns.Settings.Refresh then
 		ns.Settings.Refresh()
@@ -449,12 +481,33 @@ local function MakeButton()
 		button:SetPoint("TOPRIGHT", LFGBrowseFrame, "TOPRIGHT", -60, -110)
 	end
 	WatchDropdowns()
-	LFGBrowseFrame:HookScript("OnShow", function()
-		local ok, err = pcall(Groups.Restore)
+	-- Search again: the last category and dungeons, searched from this click.
+	local again = Kit.FlatButton(LFGBrowseFrame, L["Search again"], 120, function()
+		local ok, err = pcall(Groups.Search, ns.db.lastCategory, ns.db.lastActivities)
 		if not ok then
 			ns.Fault(err)
 		end
 	end)
+	again:SetHeight(22)
+	again:SetPoint("RIGHT", button, "LEFT", -8, 0)
+	again:HookScript("OnEnter", function()
+		GameTooltip:SetOwner(again, "ANCHOR_TOP")
+		GameTooltip:AddLine(L["Search again"])
+		local names = Groups.LastSearchText()
+		if names then
+			GameTooltip:AddLine(names, 1, 1, 1, true)
+		end
+		GameTooltip:Show()
+	end)
+	again:HookScript("OnLeave", function()
+		GameTooltip:Hide()
+	end)
+	local function ShowAgain()
+		again:SetShown(ns.db.rememberSearch ~= false and (ns.db.lastCategory or 0) > 0)
+	end
+	Groups.ShowAgain = ShowAgain
+	LFGBrowseFrame:HookScript("OnShow", ShowAgain)
+	ShowAgain()
 	button:HookScript("OnHide", function()
 		if panel then
 			panel:Hide()

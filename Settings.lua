@@ -306,21 +306,24 @@ local function BuildGroups(page)
 		return ns.db.minLevel or 0
 	end, function(v)
 		ns.db.minLevel = v
-		ns.Groups.Changed()
+		ns.Groups.Changed(true)
 	end, Any)
 	page:Slider(L["Highest level"], nil, 0, ns.Groups.MaxLevel(), 1, function()
 		return ns.db.maxLevel or 0
 	end, function(v)
 		ns.db.maxLevel = v
-		ns.Groups.Changed()
+		ns.Groups.Changed(true)
 	end, Any)
 	page:Buttons({ { L["Show all"], 110, ns.Groups.ShowAll } })
 	page:Section(L["Search"])
-	page:Check(L["Remember my search"], L["Opens on the same category and dungeons, and searches right away."],
+	page:Check(L["Remember my search"], L["A Search again button searches your last category and dungeons."],
 		function()
 			return ns.db.rememberSearch ~= false
 		end, function(v)
 			ns.db.rememberSearch = v and true or false
+			if ns.Groups.ShowAgain then
+				ns.Groups.ShowAgain()
+			end
 		end)
 	page:Section(L["Your listing"])
 	local note = L["A Post again button posts your last dungeons, playstyle, voice chat and roles."]
