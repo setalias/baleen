@@ -208,21 +208,26 @@ test("misses from Org: repeats with other spacing, guild ad without a tag, chann
 	eq(ns.Chat.seen["2. Trade - City"], "trade", "channel heard")
 end)
 
-test("group finder: role filter, players by their roles, groups by what they need", function()
+test("group finder: role filter, healers and groups with a healer spot open only", function()
 	local s = Mock.DefaultState()
 	s.results = {
 		[1] = { generalPlaystyle = 1, numMembers = 1, leader = { lfgRoles = { dps = true } } },
-		[2] = { generalPlaystyle = 1, numMembers = 1, leader = { lfgRoles = { tank = true, dps = true } } },
-		[3] = { generalPlaystyle = 1, numMembers = 3, leader = {}, counts = { TANK = 1, HEALER = 0, DAMAGER = 2 } },
-		[4] = { generalPlaystyle = 1, numMembers = 4, leader = {}, counts = { TANK = 0, HEALER = 1, DAMAGER = 3 } },
+		[2] = { generalPlaystyle = 1, numMembers = 1, leader = { lfgRoles = { tank = true, healer = true } } },
+		[3] = { generalPlaystyle = 1, numMembers = 3, leader = {},
+			counts = { TANK_REMAINING = 0, HEALER_REMAINING = 1, DAMAGER_REMAINING = 1 } },
+		[4] = { generalPlaystyle = 1, numMembers = 4, leader = {},
+			counts = { TANK_REMAINING = 1, HEALER_REMAINING = 0, DAMAGER_REMAINING = 0 } },
 		[5] = { generalPlaystyle = 1, numMembers = 1, leader = {} },
+		[6] = { generalPlaystyle = 1, numMembers = 5, leader = {},
+			counts = { TANK_REMAINING = 0, HEALER_REMAINING = 0, DAMAGER_REMAINING = 0 } },
+		[7] = { generalPlaystyle = 1, numMembers = 2, leader = {}, counts = { TANK = 1, HEALER = 0, DAMAGER = 1 } },
 	}
 	local ns = Mock.Login(s)
 	ns.db.hideRoles.dps = true
 	ns.db.hideRoles.tank = true -- looking for healers only
-	local results = { 1, 2, 3, 4, 5 }
+	local results = { 1, 2, 3, 4, 5, 6, 7 }
 	ns.Groups.Filter(results)
-	eq(table.concat(results, ","), "3,5", "dps and tank players hidden, group needing a healer kept, unknown kept")
+	eq(table.concat(results, ","), "2,3,7", "healers and groups with a healer spot only")
 end)
 
 test("Filter button in the group finder, in step with the settings", function()

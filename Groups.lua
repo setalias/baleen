@@ -128,32 +128,35 @@ end
 -- The roles, in the game's order: key, label.
 Groups.ROLES = { { "tank", L["Tank"] }, { "healer", L["Healer"] }, { "dps", L["Damage"] } }
 
--- True when the role filter hides this listing. A solo player shows when they play any shown role; a
--- group shows when it still needs a shown role (no tank, no healer, fewer than 3 damage dealers).
--- Unknown roles never hide.
+-- True when the role filter hides this listing. A solo player shows only when they signed up for a
+-- shown role; a group shows only when it has an open spot for a shown role (the game's own
+-- TANK_REMAINING / HEALER_REMAINING / DAMAGER_REMAINING counts). Anything else is hidden.
 function Groups.HidesRoles(id, info, who)
 	local hide = ns.db.hideRoles
 	local wants = {}
 	if info.numMembers == 1 then
 		local roles = who and who.lfgRoles
 		if type(roles) ~= "table" then
-			return false
+			return true
 		end
-		wants.tank, wants.healer, wants.dps = roles.tank, roles.healer, roles.dps
+		wants.tank, wants.healer, wants.dps = roles.tank == true, roles.healer == true, roles.dps == true
 	else
 		local ok, counts = pcall(C_LFGList.GetSearchResultMemberCounts, id)
 		if not ok or type(counts) ~= "table" then
-			return false
+			return false -- the game gave nothing to judge by
 		end
-		wants.tank = (counts.TANK or 0) == 0
-		wants.healer = (counts.HEALER or 0) == 0
-		wants.dps = (counts.DAMAGER or 0) < 3
-	end
-	if not (wants.tank or wants.healer or wants.dps) then
-		return false -- a full group or no roles picked: nothing to judge by
+		local function Open(remaining, have, need)
+			if type(counts[remaining]) == "number" then
+				return counts[remaining] > 0
+			end
+			return (counts[have] or 0) < need -- older counts without the _REMAINING fields: a 5-player group
+		end
+		wants.tank = Open("TANK_REMAINING", "TANK", 1)
+		wants.healer = Open("HEALER_REMAINING", "HEALER", 1)
+		wants.dps = Open("DAMAGER_REMAINING", "DAMAGER", 3)
 	end
 	for _, r in ipairs(Groups.ROLES) do
-		if wants[r[1]] == true and not hide[r[1]] then
+		if wants[r[1]] and not hide[r[1]] then
 			return false
 		end
 	end
