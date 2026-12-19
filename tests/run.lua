@@ -208,6 +208,23 @@ test("misses from Org: repeats with other spacing, guild ad without a tag, chann
 	eq(ns.Chat.seen["2. Trade - City"], "trade", "channel heard")
 end)
 
+test("group finder: role filter, players by their roles, groups by what they need", function()
+	local s = Mock.DefaultState()
+	s.results = {
+		[1] = { generalPlaystyle = 1, numMembers = 1, leader = { lfgRoles = { dps = true } } },
+		[2] = { generalPlaystyle = 1, numMembers = 1, leader = { lfgRoles = { tank = true, dps = true } } },
+		[3] = { generalPlaystyle = 1, numMembers = 3, leader = {}, counts = { TANK = 1, HEALER = 0, DAMAGER = 2 } },
+		[4] = { generalPlaystyle = 1, numMembers = 4, leader = {}, counts = { TANK = 0, HEALER = 1, DAMAGER = 3 } },
+		[5] = { generalPlaystyle = 1, numMembers = 1, leader = {} },
+	}
+	local ns = Mock.Login(s)
+	ns.db.hideRoles.dps = true
+	ns.db.hideRoles.tank = true -- looking for healers only
+	local results = { 1, 2, 3, 4, 5 }
+	ns.Groups.Filter(results)
+	eq(table.concat(results, ","), "3,5", "dps and tank players hidden, group needing a healer kept, unknown kept")
+end)
+
 test("Filter button in the group finder, in step with the settings", function()
 	local s = Mock.DefaultState()
 	s.results = { [10] = { generalPlaystyle = 4 }, [11] = { generalPlaystyle = 2 } }

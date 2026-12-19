@@ -2,6 +2,7 @@
   "functions": {
     "C_TradeSkillUI.GetAllRecipeIDs": "Called by Blizzard's Forever profession UI; confirmed working in game (TransmuteReminder, 2026-12-05).",
     "C_TradeSkillUI.GetFilteredRecipeIDs": "Called by Blizzard's Forever profession UI (Blizzard_Professions).",
-    "CloseLoot": "Called by Blizzard's Forever loot window (LootFrame.lua OnHide)."
+    "CloseLoot": "Called by Blizzard's Forever loot window (LootFrame.lua OnHide).",
+    "C_LFGList.GetSearchResultMemberCounts": "Called by Blizzard's Forever group finder (Blizzard_LFGVanilla_Browse.lua: role counts on group rows and in sorting)."
   }
 }

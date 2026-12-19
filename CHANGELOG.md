@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Group finder: role filter. Players show when they play a role you picked; groups show when they still need one (no tank, no healer, fewer than 3 damage).
+
 - Hide repeated messages now catches the same ad with different spacing.
 - Guild recruitment catches more ads without a <Guild Name> tag ("guild" plus "looking for", "join", "guild tab" and the like).
 - The Channels section lists the channels you hear this session and which row each one follows.

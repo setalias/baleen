@@ -125,10 +125,46 @@ function Groups.HidesPoster(who)
 	return false
 end
 
--- True when any class or level filter is set (skips the per-listing lookups otherwise).
+-- The roles, in the game's order: key, label.
+Groups.ROLES = { { "tank", L["Tank"] }, { "healer", L["Healer"] }, { "dps", L["Damage"] } }
+
+-- True when the role filter hides this listing. A solo player shows when they play any shown role; a
+-- group shows when it still needs a shown role (no tank, no healer, fewer than 3 damage dealers).
+-- Unknown roles never hide.
+function Groups.HidesRoles(id, info, who)
+	local hide = ns.db.hideRoles
+	local wants = {}
+	if info.numMembers == 1 then
+		local roles = who and who.lfgRoles
+		if type(roles) ~= "table" then
+			return false
+		end
+		wants.tank, wants.healer, wants.dps = roles.tank, roles.healer, roles.dps
+	else
+		local ok, counts = pcall(C_LFGList.GetSearchResultMemberCounts, id)
+		if not ok or type(counts) ~= "table" then
+			return false
+		end
+		wants.tank = (counts.TANK or 0) == 0
+		wants.healer = (counts.HEALER or 0) == 0
+		wants.dps = (counts.DAMAGER or 0) < 3
+	end
+	if not (wants.tank or wants.healer or wants.dps) then
+		return false -- a full group or no roles picked: nothing to judge by
+	end
+	for _, r in ipairs(Groups.ROLES) do
+		if wants[r[1]] == true and not hide[r[1]] then
+			return false
+		end
+	end
+	return true
+end
+
+-- True when any class, level or role filter is set (skips the per-listing lookups otherwise).
 local function PosterFilterOn()
 	local db = ns.db
 	return next(db.hideClasses) ~= nil or (db.minLevel or 0) > 0 or (db.maxLevel or 0) > 0
+		or next(db.hideRoles) ~= nil
 end
 
 -- Drops hidden playstyles, classes and levels from the game's freshly sorted results table.
@@ -142,8 +178,12 @@ function Groups.Filter(results)
 	for i = #results, 1, -1 do
 		local id = results[i]
 		local info = C_LFGList.GetSearchResultInfo(id)
-		if info and not info.hasSelf and (Groups.IsHidden(info.generalPlaystyle)
-			or (posters and Groups.HidesPoster(Poster(id, info)))) then
+		local hide = info and not info.hasSelf and Groups.IsHidden(info.generalPlaystyle)
+		if info and not info.hasSelf and not hide and posters then
+			local who = Poster(id, info)
+			hide = Groups.HidesPoster(who) or (next(ns.db.hideRoles) ~= nil and Groups.HidesRoles(id, info, who))
+		end
+		if hide then
 			table.remove(results, i)
 			Groups.hidden = Groups.hidden + 1
 		end
@@ -231,6 +271,7 @@ end
 function Groups.ShowAll()
 	wipe(ns.db.hideStyles)
 	wipe(ns.db.hideClasses)
+	wipe(ns.db.hideRoles)
 	ns.db.minLevel, ns.db.maxLevel = 0, 0
 	Groups.Changed()
 end
@@ -302,6 +343,21 @@ local function MakePanel()
 			return not Groups.IsHidden(value)
 		end, function(show)
 			ns.db.hideStyles[value] = (not show) or nil
+			Groups.Changed()
+		end)
+		y = y - 24
+	end
+	y = y - 8
+	local roleTitle = Kit.Text(panel, 12, C.gold)
+	roleTitle:SetPoint("TOPLEFT", 12, y)
+	roleTitle:SetText(L["Role"])
+	y = y - 20
+	for _, r in ipairs(Groups.ROLES) do
+		local key = r[1]
+		Box(12, y, r[2], function()
+			return not ns.db.hideRoles[key]
+		end, function(show)
+			ns.db.hideRoles[key] = (not show) or nil
 			Groups.Changed()
 		end)
 		y = y - 24

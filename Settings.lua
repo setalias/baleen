@@ -279,6 +279,16 @@ local function BuildGroups(page)
 			ns.Groups.Changed()
 		end)
 	end
+	page:Section(L["Role"], L["players who play it, groups that need it"])
+	for _, r in ipairs(ns.Groups.ROLES) do
+		local key = r[1]
+		page:Check(r[2], nil, function()
+			return not ns.db.hideRoles[key]
+		end, function(v)
+			ns.db.hideRoles[key] = (not v) or nil
+			ns.Groups.Changed()
+		end)
+	end
 	page:Section(L["Class"], L["the player, or a group's leader"])
 	for _, class in ipairs(ns.Groups.CLASSES) do
 		page:Check(ns.Groups.ClassLabel(class), nil, function()

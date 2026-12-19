@@ -470,6 +470,7 @@ local function Install(state)
 		GetSearchResultInfo = function(id) return Mock.results[id] end,
 		GetSearchResultLeaderInfo = function(id) return Mock.results[id] and Mock.results[id].leader end,
 		GetSearchResultPlayerInfo = function(id) return Mock.results[id] and Mock.results[id].leader end,
+		GetSearchResultMemberCounts = function(id) return Mock.results[id] and Mock.results[id].counts end,
 	}
 	_G.LFGBrowseUtil_SortSearchResults = function() end
 end

@@ -17,7 +17,7 @@ Languages: English, Deutsch, Français, Español.
 *   **Show only.** Flip it to see just the messages you are looking for.
 *   **Hidden log.** See everything that was hidden since you logged in.
 *   **Group filter.** Hide groups by playstyle, like Carry Offered.
-*   **Class and level.** Hide groups and players by class or level range.
+*   **Role, class, level.** Find just tanks, healers or groups that need you.
 *   **Filter button.** Right on the Looking For Group window.
 *   **Remembers your search.** Same category and dungeons when you come back.
 *   **Post again.** Relist your last group with one click.
