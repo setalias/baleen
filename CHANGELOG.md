@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Adding a word under Words to show now switches to showing only those words (and adding one under Words to hide switches back), with a short note saying so.
+- Adding a word under Words to show now switches to showing only those words, with a short note saying so. While that is on, the Words to hide section folds away.
 
 ## 0.3.1
 

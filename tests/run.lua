@@ -125,11 +125,12 @@ test("adding a word to show turns show only on and says so; a hide word turns it
 	local ns = Mock.Login(Mock.DefaultState())
 	ns.Settings.Open("chat")
 	local page = ns.Settings.window.pages.chat
-	local edits = {}
+	local edits, rowsOf = {}, {}
 	for _, item in ipairs(page.items) do
 		local c = item.control
 		if c and type(c.GetScript) == "function" and c:GetScript("OnEnterPressed") then
 			edits[#edits + 1] = c
+			rowsOf[#rowsOf + 1] = item.frame
 		end
 	end
 	eq(#edits, 2, "two word boxes")
@@ -140,6 +141,10 @@ test("adding a word to show turns show only on and says so; a hide word turns it
 	Type(edits[2], "onyxia")
 	eq(ns.db.showWords.onyxia, true, "show word added")
 	eq(ns.db.showOnly, true, "switched to show only")
+	eq(rowsOf[1]:IsShown(), false, "hide list folded away")
+	ns.db.showOnly = false
+	ns.Settings.window:Refresh()
+	eq(rowsOf[1]:IsShown(), true, "hide list back")
 	Type(edits[1], "gdkp")
 	eq(ns.db.words.gdkp, true, "hide word added")
 	eq(ns.db.showOnly, false, "back to hiding")

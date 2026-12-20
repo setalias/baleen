@@ -114,4 +114,5 @@ ns.AddLocale("frFR", {
 	["show the welcome card again"] = "réafficher la carte de bienvenue",
 	["Switched to showing only these words"] = "Mode changé : seuls ces mots passent",
 	["Switched back to hiding your words"] = "Retour au masquage de vos mots",
+	["Paused while only showing your words."] = "En pause tant que seuls vos mots sont affichés.",
 })

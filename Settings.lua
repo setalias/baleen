@@ -109,6 +109,11 @@ local function WordList(page, key, enabled)
 				rows[i].value = nil
 			end
 		end,
+		collapse = function()
+			for _, r in ipairs(rows) do
+				r:Hide()
+			end
+		end,
 		place = function(y)
 			for i = 1, #words do
 				local r = rows[i]
@@ -169,6 +174,14 @@ local function Switch(page, item, showOnly)
 	local changed = (ns.db.showOnly == true) ~= showOnly
 	ns.db.showOnly = showOnly
 	page.window:Refresh()
+	if changed and showOnly and page.whatItem and C_Timer then
+		-- The hide list folded away: bring the two choices into view above the show list.
+		C_Timer.After(0.05, function()
+			if page.whatItem.y then
+				page:ScrollTo(page.whatItem.y)
+			end
+		end)
+	end
 	if changed then
 		Toast(item, showOnly and L["Switched to showing only these words"] or L["Switched back to hiding your words"])
 	end
@@ -208,7 +221,7 @@ local function BuildChat(page)
 	local function Showing()
 		return ns.db.showOnly == true
 	end
-	page:Section(L["What to filter"])
+	page.whatItem = page:Section(L["What to filter"])
 	page:Check(L["Hide messages with my words"], L["The usual way: ads with your words go away."], Hiding, function()
 		ns.db.showOnly = false
 		page.window:Refresh()
@@ -220,6 +233,17 @@ local function BuildChat(page)
 		end)
 
 	page:Section(L["Words to hide"], L["any case"])
+	local paused = page:Text(L["Paused while only showing your words."], 12)
+	local pausedPlace = paused.place
+	paused.place = function(y, width)
+		if ns.db.showOnly then
+			paused.fs:Show()
+			return pausedPlace(y, width)
+		end
+		paused.fs:Hide()
+		return y
+	end
+	local hideFrom = #page.items + 1
 	local hideEdit
 	hideEdit = page:Edit(L["Add a word"], L["Type it and press Enter."], function()
 		return ""
@@ -257,6 +281,27 @@ local function BuildChat(page)
 		end, function(v)
 			ns.db.repeats = v and true or false
 		end, Hiding)
+
+	-- While show only is on, everything under "Words to hide" folds away, so the two "What to
+	-- filter" choices sit right above the show list.
+	for i = hideFrom, #page.items do
+		local it = page.items[i]
+		local place = it.place
+		it.place = function(y, width)
+			if ns.db.showOnly then
+				if it.collapse then
+					it.collapse()
+				elseif it.frame then
+					it.frame:Hide()
+				end
+				return y
+			end
+			if it.frame then
+				it.frame:Show()
+			end
+			return place(y, width)
+		end
+	end
 
 	page:Section(L["Words to show"], L["only these get through"])
 	local showEdit
