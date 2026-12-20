@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.2
 
 - Adding a word under Words to show now switches to showing only those words, with a short note saying so. While that is on, the Words to hide section folds away.
 
