@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.1
 
 - New players get a short welcome card on their first login: the words Baleen already hides, and an Edit words button that opens them.
 

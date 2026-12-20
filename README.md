@@ -1,24 +1,21 @@
 # Baleen
 
-**Let only the good stuff through.** Trade full of WTS, boosts and carry ads? Baleen filters out the sales pitches and keeps the conversation, in chat and in the group finder.
+**Trade chat is a wall of WTS, carry ads and guild spam.** Baleen strains it out, and you decide what counts as junk.
 
 Built for **WoW: Forever**.
 Languages: English, Deutsch, Français, Español.
 
 ## Features
-*   **Word filter.** Hide messages by exact word or part of a word.
-*   **Ready to go.** WTS, carry, boost and selling are hidden from the start.
-*   **Your channels.** Trade, General, LookingForGroup, Services, yells and more.
-*   **Sneaky spellings.** Also catches "W T S", "w.t.s" and "w-t-s".
-*   **Guild ads.** Optionally hide guild recruitment messages.
-*   **Trade talk only.** Optionally hide Trade chatter that sells nothing.
-*   **Caps filter.** Optionally hide messages shouted in all capitals.
-*   **Repeat filter.** Optionally hide the same ad posted again and again.
-*   **Show only.** Flip it to see just the messages you are looking for.
-*   **Hidden log.** See everything that was hidden since you logged in.
-*   **Group filter.** Hide carry runs, and sale runs that hide in the note.
-*   **Role, class, level.** Find just tanks, healers or groups that need you.
-*   **Filter button.** Right on the Looking For Group window.
+*   **Your words, your rules.** Block any word, whole or inside other words.
+*   **Pick your channels.** Trade, General, LFG, Services, yells and more.
+*   **No sneaking past.** "W T S", "w.t.s" and "w-t-s" all get caught.
+*   **Mute the noise.** Guild ads, ALL CAPS, the same ad on repeat.
+*   **Trade talk only.** Hide Trade chatter that isn't selling anything.
+*   **Flip it.** Show only the messages you're hunting for.
+*   **Nothing lost.** Peek at everything hidden this session.
+*   **Cleaner group finder.** Hide carry runs and sales tucked in the note.
+*   **Find your spot.** Filter by role, class and level.
+*   **One click away.** Filter button right on the LFG window.
 *   **Search again.** Your last category and dungeons with one click.
 
 ## Getting started
@@ -35,3 +32,4 @@ Settings: open from the minimap button or type /baleen.
 *   `/baleen remove word` stops hiding a word
 *   `/baleen only word` shows only messages with that word, again to go back
 *   `/baleen on` and `/baleen off` turn the chat filter on or off
+*   `/baleen welcome` shows the welcome card again
