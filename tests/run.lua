@@ -121,6 +121,31 @@ test("welcome card: first login only, names the words, opens the Chat page", fun
 	assert(not ns.lastError, tostring(ns.lastError))
 end)
 
+test("adding a word to show turns show only on and says so; a hide word turns it back", function()
+	local ns = Mock.Login(Mock.DefaultState())
+	ns.Settings.Open("chat")
+	local page = ns.Settings.window.pages.chat
+	local edits = {}
+	for _, item in ipairs(page.items) do
+		local c = item.control
+		if c and type(c.GetScript) == "function" and c:GetScript("OnEnterPressed") then
+			edits[#edits + 1] = c
+		end
+	end
+	eq(#edits, 2, "two word boxes")
+	local function Type(box, text)
+		box:SetText(text)
+		box:GetScript("OnEnterPressed")(box)
+	end
+	Type(edits[2], "onyxia")
+	eq(ns.db.showWords.onyxia, true, "show word added")
+	eq(ns.db.showOnly, true, "switched to show only")
+	Type(edits[1], "gdkp")
+	eq(ns.db.words.gdkp, true, "hide word added")
+	eq(ns.db.showOnly, false, "back to hiding")
+	assert(not ns.lastError, tostring(ns.lastError))
+end)
+
 test("Reset page on Chat brings the starter words back, keeps added words", function()
 	local ns = Mock.Login(Mock.DefaultState())
 	ns.db.words.wts = nil

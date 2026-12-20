@@ -112,4 +112,6 @@ ns.AddLocale("deDE", {
 	["Add or remove words, or turn any of it off, in %ssettings|r."] = "Wörter hinzufügen, entfernen oder alles ausschalten in den %sEinstellungen|r.",
 	["Edit words"] = "Wörter ändern",
 	["show the welcome card again"] = "die Willkommenskarte erneut zeigen",
+	["Switched to showing only these words"] = "Umgeschaltet: nur Nachrichten mit diesen Wörtern zeigen",
+	["Switched back to hiding your words"] = "Zurück zum Ausblenden deiner Wörter",
 })

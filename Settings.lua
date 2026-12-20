@@ -123,6 +123,57 @@ local function WordList(page, key, enabled)
 	})
 end
 
+-- A small gold note beside a row's control that fades away after a few seconds.
+local function Toast(item, text)
+	local r = item and item.frame
+	if not r then
+		return
+	end
+	local C = Kit.COLORS
+	local t = rawget(r, "baleenToast")
+	if not t then
+		t = CreateFrame("Frame", nil, r)
+		t:SetFrameLevel((r:GetFrameLevel() or 1) + 20)
+		Kit.Tex(t, { 0.05, 0.05, 0.07, 0.95 }):SetAllPoints()
+		Kit.Outline(t, { C.gold[1], C.gold[2], C.gold[3], 0.6 })
+		t.fs = Kit.Text(t, 11, C.gold)
+		t.fs:SetPoint("CENTER")
+		r.baleenToast = t
+	end
+	t.fs:SetText(text)
+	local w = t.fs:GetStringWidth()
+	t:SetSize((type(w) == "number" and w or 220) + 20, 22)
+	t:ClearAllPoints()
+	if item.control then
+		t:SetPoint("RIGHT", item.control, "LEFT", -12, 0)
+	else
+		t:SetPoint("RIGHT", r, "RIGHT", -200, 0)
+	end
+	t:SetAlpha(1)
+	t:Show()
+	local left = 3.5
+	t:SetScript("OnUpdate", function(self, dt)
+		left = left - (dt or 0)
+		if left <= 0 then
+			self:Hide()
+			self:SetScript("OnUpdate", nil)
+		elseif left < 0.6 then
+			self:SetAlpha(left / 0.6)
+		end
+	end)
+end
+Settings.Toast = Toast -- for tests
+
+-- Adding a word to one list turns its mode on (the other list greys out) and says so.
+local function Switch(page, item, showOnly)
+	local changed = (ns.db.showOnly == true) ~= showOnly
+	ns.db.showOnly = showOnly
+	page.window:Refresh()
+	if changed then
+		Toast(item, showOnly and L["Switched to showing only these words"] or L["Switched back to hiding your words"])
+	end
+end
+
 -- ----------------------------------------------------------------- pages
 
 local CHANNELS = {
@@ -169,15 +220,16 @@ local function BuildChat(page)
 		end)
 
 	page:Section(L["Words to hide"], L["any case"])
-	page:Edit(L["Add a word"], L["Type it and press Enter."], function()
+	local hideEdit
+	hideEdit = page:Edit(L["Add a word"], L["Type it and press Enter."], function()
 		return ""
 	end, function(text)
 		local w = ns.Chat.CleanWord(text)
 		if w ~= "" then
 			ns.db.words[w] = true
-			page.window:Refresh()
+			Switch(page, hideEdit, false)
 		end
-	end, 170, 40, Hiding)
+	end, 170, 40)
 	WordList(page, "words", Hiding)
 	page:Check(L["Catch spaced spellings"], L["Also hides \"W T S\", \"w.t.s\" and \"w-t-s\"."], function()
 		return ns.db.spaced == true
@@ -207,15 +259,16 @@ local function BuildChat(page)
 		end, Hiding)
 
 	page:Section(L["Words to show"], L["only these get through"])
-	page:Edit(L["Add a word"], L["Type it and press Enter."], function()
+	local showEdit
+	showEdit = page:Edit(L["Add a word"], L["Type it and press Enter."], function()
 		return ""
 	end, function(text)
 		local w = ns.Chat.CleanWord(text)
 		if w ~= "" then
 			ns.db.showWords[w] = true
-			page.window:Refresh()
+			Switch(page, showEdit, true)
 		end
-	end, 170, 40, Showing)
+	end, 170, 40)
 	WordList(page, "showWords", Showing)
 
 	page:Section(L["Channels"], L["where Baleen filters"])

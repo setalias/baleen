@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Adding a word under Words to show now switches to showing only those words (and adding one under Words to hide switches back), with a short note saying so.
+
 ## 0.3.1
 
 - New players get a short welcome card on their first login: the words Baleen already hides, and an Edit words button that opens them.
