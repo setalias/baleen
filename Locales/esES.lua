@@ -105,4 +105,11 @@ ns.AddLocale("esES", {
 	["to"] = "a",
 	["turn the chat filter on or off"] = "activar o desactivar el filtro de chat",
 	["where Baleen filters"] = "dónde filtra Baleen",
+	["%s and %d more"] = "%s y %d más",
+	["Baleen is already hiding chat messages with these words:"] = "Baleen ya oculta los mensajes con estas palabras:",
+	["Baleen hides chat messages with words you pick."] = "Baleen oculta los mensajes con las palabras que elijas.",
+	["In the group finder it hides %scarry|r runs and sales in group notes."] = "En el buscador de grupos oculta las partidas %scarry|r y las ventas en las notas.",
+	["Add or remove words, or turn any of it off, in %ssettings|r."] = "Añade o quita palabras, o desactiva cualquier cosa, en los %sajustes|r.",
+	["Edit words"] = "Editar palabras",
+	["show the welcome card again"] = "mostrar de nuevo la tarjeta de bienvenida",
 })

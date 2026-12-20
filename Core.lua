@@ -56,6 +56,7 @@ local DEFAULTS = {
 	lastCategory = 0,
 	lastActivities = {}, -- activity IDs picked in the group finder's second dropdown
 	stylesSeeded = false,
+	welcomed = false, -- the welcome card was shown (once per account)
 	minimapHide = false,
 	minimapSwap = false, -- true: left-click shows hidden messages, right-click opens settings
 }
@@ -129,6 +130,7 @@ ns.On("PLAYER_LOGIN", function()
 	if Kit.IsBlocked() then
 		return
 	end
+	local isNew = type(BaleenDB) ~= "table" and type(_G.ChatFilterDB) ~= "table" and type(_G.LFGFilterDB) ~= "table"
 	local db = ns.InitDB()
 	db.showOnly = false -- the reverse filter is for a search, so every login starts back on hiding
 	TakeOldSettings(db)
@@ -141,6 +143,7 @@ ns.On("PLAYER_LOGIN", function()
 	ns.Chat.Setup()
 	ns.Groups.Setup()
 	ns.Settings.Setup()
+	ns.Welcome.Setup(isNew)
 end)
 
 -- ---------------------------------------------------------------- commands
@@ -152,6 +155,7 @@ function ns.Help()
 		"/baleen add <word>  |  /baleen remove <word>",
 		"/baleen on  |  off  " .. L["turn the chat filter on or off"],
 		"/baleen only [word]  " .. L["only show messages with a word, again to go back"],
+		"/baleen welcome  " .. L["show the welcome card again"],
 	}
 end
 
@@ -169,6 +173,9 @@ local COMMANDS = {
 	off = function()
 		ns.db.chatOn = false
 		ns.Print(L["Chat filter off."])
+	end,
+	welcome = function()
+		ns.Welcome.Show()
 	end,
 	help = function()
 		for _, line in ipairs(ns.Help()) do

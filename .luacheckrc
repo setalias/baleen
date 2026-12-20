@@ -13,6 +13,8 @@ globals = {
 -- Game API the addon reads.
 read_globals = {
 	"LibStub",
+	"C_Timer",
+	"UISpecialFrames",
 	"ChatFilterDB",
 	"LFGFilterDB",
 	"C_LFGList",

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New players get a short welcome card on their first login: the words Baleen already hides, and an Edit words button that opens them.
+
 ## 0.3.0
 
 - Group finder: hide listings by role. Players show when they signed up for a role you picked; groups show when they have an open spot for one.

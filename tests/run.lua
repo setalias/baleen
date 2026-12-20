@@ -99,6 +99,28 @@ test("settings window builds every page", function()
 	assert(not ns.lastError, tostring(ns.lastError))
 end)
 
+test("welcome card: first login only, names the words, opens the Chat page", function()
+	local state = Mock.DefaultState()
+	state.savedDB = nil
+	local ns = Mock.Login(state)
+	eq(ns.db.welcomed, false, "not yet")
+	Mock.RunTimers()
+	eq(ns.db.welcomed, true, "shown after the delay")
+	local card = _G.BaleenWelcome
+	assert(card and card:IsShown(), "card shown")
+	local words = ns.Welcome.WordsText()
+	assert(words:find("wts, carry"), words)
+	card.edit:GetScript("OnClick")(card.edit)
+	eq(card:IsShown(), false, "card closed")
+	eq(ns.Settings.window.current, "chat", "Chat page open")
+	-- someone who had Baleen before the card existed never gets it on their own
+	local old = Mock.DefaultState()
+	old.savedDB = { version = ns.DB_VERSION, wordsSeeded = true, words = { wts = true } }
+	local ns2 = Mock.Login(old)
+	eq(ns2.db.welcomed, true, "existing player marked seen")
+	assert(not ns.lastError, tostring(ns.lastError))
+end)
+
 test("Reset page on Chat brings the starter words back, keeps added words", function()
 	local ns = Mock.Login(Mock.DefaultState())
 	ns.db.words.wts = nil
