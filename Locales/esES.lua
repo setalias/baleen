@@ -2,7 +2,6 @@
 -- line falls back to English. Machine-assisted: a native speaker check is welcome.
 local _, ns = ...
 ns.AddLocale("esES", {
-	["A Post again button posts your last dungeons, playstyle, voice chat and roles."] = "Un botón para publicar de nuevo publica tus últimas mazmorras, estilo de juego, chat de voz y roles.",
 	["A Search again button searches your last category and dungeons."] = "Un botón Buscar de nuevo busca tu última categoría y mazmorras.",
 	["Add a word"] = "Añadir una palabra",
 	["Ads with a <Guild Name> tag or two recruiting words."] = "Anuncios con una etiqueta <Nombre de hermandad> o dos palabras de reclutamiento.",
@@ -60,9 +59,7 @@ ns.AddLocale("esES", {
 	["Other channels (custom and world)"] = "Otros canales (propios y mundo)",
 	["Paladin"] = "Paladín",
 	["Playstyle"] = "Estilo de juego",
-	["Post again"] = "Publicar de nuevo",
 	["Priest"] = "Sacerdote",
-	["Remember my listing"] = "Recordar mi anuncio",
 	["Remember my search"] = "Recordar mi búsqueda",
 	["Remove"] = "Quitar",
 	["Right-click: hidden messages"] = "Clic derecho: mensajes ocultos",
@@ -93,7 +90,6 @@ ns.AddLocale("esES", {
 	["Words to show"] = "Palabras a mostrar",
 	["Yell"] = "Gritar",
 	["Your channels:"] = "Tus canales:",
-	["Your listing"] = "Tu anuncio",
 	["all caps"] = "mayúsculas",
 	["any case"] = "sin importar mayúsculas",
 	["empty = any"] = "vacío = cualquiera",

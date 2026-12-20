@@ -4,15 +4,13 @@
 
 - Group finder: hides groups whose note sells loot or runs (WTS, "75g") whatever playstyle they picked. On by default, "Hide sales in group notes".
 
-- Fixed: the "Baleen tried to call the protected function Search" error after posting a group. Baleen no longer touches the game's search dropdowns: a Search again button searches your last category and dungeons instead, and filter changes search again from your click.
+- Fixed: the "Baleen tried to call the protected function Search" error after posting a group. Baleen no longer fills in or posts from the game's listing tab, and no longer touches its search dropdowns: post with the game's own Post button, and a Search again button searches your last category and dungeons.
 
 - Group finder: role filter. Players show when they signed up for a role you picked; groups show when they have an open spot for one.
 
 - Hide repeated messages now catches the same ad with different spacing.
 - Guild recruitment catches more ads without a <Guild Name> tag ("guild" plus "looking for", "join", "guild tab" and the like).
 - The Channels section lists the channels you hear this session and which row each one follows.
-
-- Fixed: posting a group could stop the game's own search afterwards ("Baleen tried to call the protected function Search"). The listing tab is no longer filled in; a Post again button relists your last group (dungeons, playstyle, voice chat, roles) with one click instead. The group note is not carried over.
 
 - Group finder: hide listings by class and by level range (the player, or a group's leader), from the Filter button or settings.
 

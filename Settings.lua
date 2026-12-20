@@ -332,14 +332,6 @@ local function BuildGroups(page)
 				ns.Groups.ShowAgain()
 			end
 		end)
-	page:Section(L["Your listing"])
-	local note = L["A Post again button posts your last dungeons, playstyle, voice chat and roles."]
-	page:Check(L["Remember my listing"], note, function()
-			return ns.db.rememberListing ~= false
-		end, function(v)
-			ns.db.rememberListing = v and true or false
-			ns.Listing.Update()
-		end)
 end
 
 local function Pages()

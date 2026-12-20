@@ -20,7 +20,6 @@ Languages: English, Deutsch, Français, Español.
 *   **Role, class, level.** Find just tanks, healers or groups that need you.
 *   **Filter button.** Right on the Looking For Group window.
 *   **Search again.** Your last category and dungeons with one click.
-*   **Post again.** Relist your last group with one click.
 
 ## Getting started
 1. Install Baleen and log in. Sales words are already hidden.

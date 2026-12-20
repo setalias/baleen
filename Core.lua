@@ -55,8 +55,6 @@ local DEFAULTS = {
 	rememberSearch = true, -- "Search again" button for the last category and activities
 	lastCategory = 0,
 	lastActivities = {}, -- activity IDs picked in the group finder's second dropdown
-	rememberListing = true, -- "Post again" button on the "list my group" tab
-	lastListing = {}, -- Listing.Read: category, activities, playstyle, voiceMode, roles, comment
 	stylesSeeded = false,
 	minimapHide = false,
 	minimapSwap = false, -- true: left-click shows hidden messages, right-click opens settings
@@ -142,7 +140,6 @@ ns.On("PLAYER_LOGIN", function()
 	end
 	ns.Chat.Setup()
 	ns.Groups.Setup()
-	ns.Listing.Setup()
 	ns.Settings.Setup()
 end)
 

@@ -31,5 +31,4 @@ Locales\frFR.lua
 Locales\esES.lua
 Chat.lua
 Groups.lua
-Listing.lua
 Settings.lua

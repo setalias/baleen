@@ -316,50 +316,19 @@ test("remembers the dropdowns; Search again searches without touching them", fun
 	assert(not ns.lastError, tostring(ns.lastError))
 end)
 
-test("listing tab: saved on post, Post again creates it without touching the tab", function()
-	local function Check(on)
-		local c = { on = on }
-		function c:GetChecked() return self.on end
-		function c:SetChecked(v) self.on = v end
-		return { CheckButton = c }
-	end
+test("listing tab: Baleen never posts or adds anything there (posting from addon code taints the game's search)", function()
 	local F = CreateFrame("Frame", "LFGListingFrame")
-	F.activities, F.dirty = {}, false
-	F.SoloRoleButtons = { Tank = Check(false), Healer = Check(true), DPS = Check(false) }
-	F.NewPlayerFriendlyButton = Check(false)
-	local box = { text = "" }
-	function box:GetText() return self.text end
-	F.ActivityView = { Comment = { EditBox = box } }
 	function F:CreateOrUpdateListing() end
 	_G.LFGListingFrame = F
-	local ns = Mock.Login(Mock.DefaultState())
-	local active, created, roles = false, nil, nil
-	_G.C_LFGList.HasActiveEntryInfo = function() return active end
-	_G.C_LFGList.CreateListing = function(t) created = t end -- restricted-ok: test mock
-	_G.C_LFGList.GetActivityInfoTable = function(id) return { fullName = "Dungeon " .. id } end
-	_G.C_LFGListRoles = { SetRoles = function(t) roles = t end }
+	local created = false
+	_G.C_LFGList.CreateListing = function() created = true end -- restricted-ok: test mock
+	Mock.Login(Mock.DefaultState())
 	Mock.Fire("ADDON_LOADED", "Blizzard_GroupFinder_VanillaStyle")
-	F.categorySelection = 2
-	F.activities = { [101] = true, [102] = false }
-	F.ActivityView.generalPlaystyle = 3
-	F.voiceMode = 1
 	F:CreateOrUpdateListing()
-	eq(ns.db.lastListing.healer, true, "role saved")
-	eq(ns.Listing.Names(ns.db.lastListing), "Dungeon 101", "names")
-	F.categorySelection, F.activities = nil, {}
-	eq(ns.Listing.CanPost(), true, "can post")
-	ns.Listing.Post()
-	assert(created, "listing created")
-	eq(created.activityIDs[1], 101, "dungeon")
-	eq(created.generalPlaystyle, 3, "playstyle")
-	eq(created.voiceMode, 1, "voice")
-	eq(roles.healer, true, "roles")
-	eq(rawget(F, "categorySelection"), nil, "tab untouched")
-	active = true
-	eq(ns.Listing.CanPost(), false, "not while listed")
-	assert(not ns.lastError, tostring(ns.lastError))
+	Mock.Fire("LFG_LIST_ACTIVE_ENTRY_UPDATE", true)
+	eq(created, false, "no listing created by the addon")
+	eq(rawget(F, "Baleen"), nil, "nothing written on the frame")
 end)
-
 test("show only: keeps messages with a show word, hide list untouched, back to hiding at login", function()
 	local ns = Mock.Login(Mock.DefaultState())
 	ns.db.showWords.onyxia = true
