@@ -332,6 +332,33 @@ function Groups.CurrentSearch()
 	return Groups.lastCategory or ns.db.lastCategory or 0, Groups.lastActivities or ns.db.lastActivities or {}
 end
 
+-- Every activity in a category the player's level suits, like the game's own list. Built here from
+-- the C API on purpose: the game's Lua helper keeps a settings cache, and filling that cache from
+-- addon code tainted the game's own search after posting (ADDON_ACTION_BLOCKED on Search).
+function Groups.Activities(category)
+	local ok, all = pcall(C_LFGList.GetAvailableActivities, category)
+	if not ok or type(all) ~= "table" then
+		return {}
+	end
+	local anyLevel = type(GetCVarBool) == "function" and GetCVarBool("disableSuggestedLevelActivityFilter")
+	local level = UnitLevel("player")
+	local list = {}
+	for _, id in ipairs(all) do
+		local keep = true
+		if not anyLevel and type(level) == "number" then
+			local fine, info = pcall(C_LFGList.GetActivityInfoTable, id)
+			if fine and type(info) == "table" then
+				local low, high = info.minLevelSuggestion or 0, info.maxLevelSuggestion or 0
+				keep = not ((low > 0 and low > level) or (high > 0 and high < level))
+			end
+		end
+		if keep then
+			list[#list + 1] = id
+		end
+	end
+	return list
+end
+
 -- Sends a search to the game. Only from a click or key press (the game requires one).
 function Groups.Search(category, activities)
 	if type(category) ~= "number" or category <= 0 or not C_LFGList.Search then -- restricted-ok: existence check
@@ -341,11 +368,8 @@ function Groups.Search(category, activities)
 	for i, id in ipairs(activities or {}) do
 		ids[i] = id
 	end
-	if #ids == 0 and type(LFGUtil_GetFilteredActivities) == "function" then
-		local ok, all = pcall(LFGUtil_GetFilteredActivities, category)
-		if ok and type(all) == "table" then
-			ids = all
-		end
+	if #ids == 0 then
+		ids = Groups.Activities(category)
 	end
 	Groups.lastCategory, Groups.lastActivities = category, ids
 	C_LFGList.Search(category, 0, 0, nil, false, nil, ids) -- restricted-ok: only called from a click
@@ -362,28 +386,20 @@ function Groups.Refresh()
 	end
 end
 
--- Saves what the player picks in the two dropdowns (read only: the hooks never write back).
-local function WatchDropdowns()
-	local cat, act = LFGBrowseFrame.CategoryDropdown, LFGBrowseFrame.ActivityDropdown
-	if type(cat) ~= "table" or type(act) ~= "table" or Groups.watching then
+-- Saves what the game's two dropdowns show, for Search again. Read only, and only from our own
+-- event and the window closing: no hooks on the game's dropdowns.
+function Groups.Remember()
+	local cat = LFGBrowseFrame and LFGBrowseFrame.CategoryDropdown
+	local act = LFGBrowseFrame and LFGBrowseFrame.ActivityDropdown
+	local category = type(cat) == "table" and type(cat.GetValue) == "function" and cat:GetValue() or 0
+	if type(category) ~= "number" or category <= 0 then
 		return
 	end
-	Groups.watching = true
-	hooksecurefunc(cat, "SetValue", function(_, value)
-		if type(value) == "number" and value > 0 then
-			ns.db.lastCategory = value
-		end
-	end)
-	hooksecurefunc(act, "UpdateHeader", function(self)
-		if not LFGBrowseFrame:IsShown() or type(self.selectedValues) ~= "table" then
-			return
-		end
-		local list = {}
-		for i, id in ipairs(self.selectedValues) do
-			list[i] = id
-		end
-		ns.db.lastActivities = list
-	end)
+	local list = {}
+	for i, id in ipairs(type(act) == "table" and type(act.selectedValues) == "table" and act.selectedValues or {}) do
+		list[i] = id
+	end
+	ns.db.lastCategory, ns.db.lastActivities = category, list
 end
 
 -- The "Search again" button's tooltip text: the remembered dungeons.
@@ -654,7 +670,6 @@ local function MakeButton()
 	else
 		button:SetPoint("TOPRIGHT", LFGBrowseFrame, "TOPRIGHT", -60, -110)
 	end
-	WatchDropdowns()
 	-- Search again: the last category and dungeons, searched from this click.
 	local again = Kit.FlatButton(LFGBrowseFrame, L["Search again"], 120, function()
 		local ok, err = pcall(Groups.Search, ns.db.lastCategory, ns.db.lastActivities)
@@ -681,6 +696,7 @@ local function MakeButton()
 	end
 	Groups.ShowAgain = ShowAgain
 	LFGBrowseFrame:HookScript("OnShow", ShowAgain)
+	LFGBrowseFrame:HookScript("OnHide", Groups.Remember)
 	ShowAgain()
 	button:HookScript("OnHide", function()
 		if panel then
@@ -713,6 +729,12 @@ end
 
 function Groups.Setup()
 	Hook()
+	ns.On("LFG_LIST_SEARCH_RESULTS_RECEIVED", function()
+		pcall(Groups.Remember)
+		if Groups.ShowAgain then
+			Groups.ShowAgain()
+		end
+	end)
 	ns.On("ADDON_LOADED", function(_, name)
 		if name == "Blizzard_GroupFinder_VanillaStyle" then
 			Hook()

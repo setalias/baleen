@@ -392,6 +392,7 @@ test("remembers the dropdowns; Search again searches without touching them", fun
 	function act:ValueSetSelected(id) table.insert(self.selectedValues, id); self:UpdateHeader() end
 	function act:SetEnabled() end
 	F.CategoryDropdown, F.ActivityDropdown = cat, act
+	local setValue, updateHeader = cat.SetValue, act.UpdateHeader
 	local searched
 	_G.C_LFGList.Search = function(c, _, _, _, _, _, ids) searched = { c = c, ids = ids } end -- restricted-ok: mock
 	Mock.Fire("ADDON_LOADED", "Blizzard_GroupFinder_VanillaStyle")
@@ -399,7 +400,10 @@ test("remembers the dropdowns; Search again searches without touching them", fun
 	cat:SetValue(2)
 	act:ValueSetSelected(101)
 	act:ValueSetSelected(102)
-	assert(not ns.lastError, tostring(ns.lastError)); assert(Mock.ns.Groups.watching, "watching")
+	assert(not ns.lastError, tostring(ns.lastError))
+	eq(rawget(cat, "SetValue"), setValue, "no hook on the game's dropdown")
+	eq(rawget(act, "UpdateHeader"), updateHeader, "no hook on the game's dropdown")
+	Mock.Fire("LFG_LIST_SEARCH_RESULTS_RECEIVED")
 	eq(ns.db.lastCategory, 2, "category saved")
 	eq(#ns.db.lastActivities, 2, "activities saved")
 	F:Hide()
@@ -414,6 +418,13 @@ test("remembers the dropdowns; Search again searches without touching them", fun
 	ns.Groups.Search(ns.db.lastCategory, ns.db.lastActivities)
 	eq(searched.c, 2, "searched the last category")
 	eq(table.concat(searched.ids, ","), "101,102", "and dungeons")
+	_G.LFGUtil_GetFilteredActivities = function() error("the game's helper must not be called") end
+	_G.C_LFGList.GetAvailableActivities = function() return { 201, 202, 203 } end
+	_G.C_LFGList.GetActivityInfoTable = function(id)
+		return { minLevelSuggestion = id == 203 and 99 or 0, maxLevelSuggestion = 0 }
+	end
+	ns.Groups.Search(2, {})
+	eq(table.concat(searched.ids, ","), "201,202", "whole category, own level check")
 	eq(#act.selectedValues, 0, "dropdown still untouched")
 	searched = nil
 	ns.db.hideStyles[2] = true

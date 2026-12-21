@@ -13,6 +13,8 @@ globals = {
 -- Game API the addon reads.
 read_globals = {
 	"LibStub",
+	"GetCVarBool",
+	"UnitLevel",
 	"C_FriendList",
 	"C_Map",
 	"GetRealZoneText",
