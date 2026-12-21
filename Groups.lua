@@ -389,6 +389,9 @@ end
 -- Saves what the game's two dropdowns show, for Search again. Read only, and only from our own
 -- event and the window closing: no hooks on the game's dropdowns.
 function Groups.Remember()
+	if ns.db.groupsOn == false then
+		return
+	end
 	local cat = LFGBrowseFrame and LFGBrowseFrame.CategoryDropdown
 	local act = LFGBrowseFrame and LFGBrowseFrame.ActivityDropdown
 	local category = type(cat) == "table" and type(cat.GetValue) == "function" and cat:GetValue() or 0
@@ -635,6 +638,9 @@ function Groups.Changed(quiet)
 		Groups.Refresh()
 	end
 	ButtonText()
+	if Groups.ShowAgain then
+		Groups.ShowAgain()
+	end
 	if ns.Settings.Refresh then
 		ns.Settings.Refresh()
 	end
@@ -663,6 +669,7 @@ local function MakeButton()
 		return
 	end
 	button = Kit.FlatButton(LFGBrowseFrame, L["Filter"], 150, TogglePanel)
+	Groups.filterButton = button -- for tests
 	button:SetHeight(22)
 	local anchor = LFGBrowseFrame.ActivityDropdown or _G.LFGBrowseFrameActivityDropdown
 	if anchor then
@@ -691,8 +698,12 @@ local function MakeButton()
 	again:HookScript("OnLeave", function()
 		GameTooltip:Hide()
 	end)
+	-- With group filtering off, Baleen steps out of the window: no Filter or Search again button
+	-- (for players who filter with another addon).
 	local function ShowAgain()
-		again:SetShown(ns.db.rememberSearch ~= false and (ns.db.lastCategory or 0) > 0)
+		local on = ns.db.groupsOn ~= false
+		button:SetShown(on)
+		again:SetShown(on and ns.db.rememberSearch ~= false and (ns.db.lastCategory or 0) > 0)
 	end
 	Groups.ShowAgain = ShowAgain
 	LFGBrowseFrame:HookScript("OnShow", ShowAgain)

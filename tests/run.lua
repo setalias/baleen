@@ -430,6 +430,16 @@ test("remembers the dropdowns; Search again searches without touching them", fun
 	ns.db.hideStyles[2] = true
 	ns.Groups.Changed()
 	eq(searched and searched.c, 2, "a filter change searches again")
+	local filterButton = ns.Groups.filterButton
+	assert(filterButton, "Filter button made")
+	do
+		ns.db.groupsOn = false
+		ns.Groups.Changed()
+		eq(filterButton:IsShown(), false, "group filtering off: no Filter button")
+		ns.db.groupsOn = true
+		ns.Groups.Changed()
+		eq(filterButton:IsShown(), true, "back on")
+	end
 	assert(not ns.lastError, tostring(ns.lastError))
 end)
 

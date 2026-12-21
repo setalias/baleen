@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Turning Group filtering off with its power button now also takes Baleen's Filter and Search again buttons off the Looking For Group window, so another group finder addon has it to itself.
+
 ## 0.4.0
 
 - Fixed: the "Baleen tried to call the protected function Search" error after posting a group, once more. Search again no longer goes through the game's own group finder code, and Baleen no longer hooks the game's dropdowns.
