@@ -187,14 +187,95 @@ function Groups.HidesRoles(id, info, who)
 	return true
 end
 
--- True when any class, level or role filter is set (skips the per-listing lookups otherwise).
+-- True when any filter needs the poster's own record (class, level, role, distance).
 local function PosterFilterOn()
 	local db = ns.db
 	return next(db.hideClasses) ~= nil or (db.minLevel or 0) > 0 or (db.maxLevel or 0) > 0
-		or next(db.hideRoles) ~= nil
+		or next(db.hideRoles) ~= nil or (db.zoneRange or -1) >= 0
 end
 
--- Drops hidden playstyles, classes and levels from the game's freshly sorted results table.
+-- The words for a distance setting (Zones.RANGES value).
+function Groups.RangeLabel(range)
+	if range == 0 then
+		return L["Same zone"]
+	elseif range == 1 then
+		return L["Up to 1 zone away"]
+	elseif type(range) == "number" and range > 1 and range < 99 then
+		return L["Up to %d zones away"]:format(range)
+	elseif range == 99 then
+		return L["Same continent"]
+	end
+	return L["Any distance"]
+end
+
+-- Moves the distance setting one step along Zones.RANGES.
+function Groups.StepRange(delta)
+	local list = ns.Zones.RANGES
+	local at = 1
+	for i, v in ipairs(list) do
+		if v == ns.db.zoneRange then
+			at = i
+		end
+	end
+	at = math.max(1, math.min(#list, at + delta))
+	ns.db.zoneRange = list[at]
+end
+
+-- True when the note carries one of the player's chat words.
+function Groups.NoteHasWord(comment)
+	if type(comment) ~= "string" or Kit.IsSecret(comment) or comment == "" then
+		return false
+	end
+	return ns.Chat.Match(comment, ns.db.words, ns.db.spaced) ~= nil
+end
+
+-- True when the listing's leader (or the solo player) is on the ignore list.
+function Groups.Ignored(info)
+	local name = info.leaderName
+	if type(name) ~= "string" or Kit.IsSecret(name) or name == "" or type(C_FriendList) ~= "table"
+		or type(C_FriendList.IsIgnored) ~= "function" then
+		return false
+	end
+	local ok, ignored = pcall(C_FriendList.IsIgnored, name)
+	return ok and ignored == true
+end
+
+-- True when a friend or guildmate is in the listing.
+local function Known(info)
+	local n = 0
+	for _, key in ipairs({ "numBNetFriends", "numCharFriends", "numGuildMates" }) do
+		local v = info[key]
+		if type(v) == "number" and not Kit.IsSecret(v) then
+			n = n + v
+		end
+	end
+	return n > 0
+end
+
+-- True when the listing goes: playstyle, notes, ignore list, then the poster's class, level,
+-- role and distance.
+local function Hides(id, info, posters, here)
+	local db = ns.db
+	if info.hasSelf then
+		return false
+	end
+	if Groups.IsHidden(info.generalPlaystyle)
+		or (db.hideSaleNotes ~= false and Groups.SaleNote(info.comment))
+		or (db.noteWords and Groups.NoteHasWord(info.comment))
+		or (db.hideIgnored ~= false and Groups.Ignored(info)) then
+		return true
+	end
+	if not posters then
+		return false
+	end
+	local who = Poster(id, info)
+	return Groups.HidesPoster(who)
+		or (next(db.hideRoles) ~= nil and Groups.HidesRoles(id, info, who))
+		or (who ~= nil and ns.Zones.TooFar(who.areaName, db.zoneRange, here))
+end
+
+-- Drops hidden listings from the game's freshly sorted results table, then moves listings with
+-- friends or guildmates up (after the player's own).
 function Groups.Filter(results)
 	Groups.hidden = 0
 	local db = ns.db
@@ -202,19 +283,32 @@ function Groups.Filter(results)
 		return
 	end
 	local posters = PosterFilterOn()
-	for i = #results, 1, -1 do
+	local here = (db.zoneRange or -1) >= 0 and ns.Zones.Player() or nil
+	local own, known, rest = {}, {}, {}
+	for i = 1, #results do
 		local id = results[i]
 		local info = C_LFGList.GetSearchResultInfo(id)
-		local hide = info and not info.hasSelf and (Groups.IsHidden(info.generalPlaystyle)
-			or (db.hideSaleNotes ~= false and Groups.SaleNote(info.comment)))
-		if info and not info.hasSelf and not hide and posters then
-			local who = Poster(id, info)
-			hide = Groups.HidesPoster(who) or (next(ns.db.hideRoles) ~= nil and Groups.HidesRoles(id, info, who))
-		end
-		if hide then
-			table.remove(results, i)
+		if type(info) ~= "table" then
+			rest[#rest + 1] = id
+		elseif Hides(id, info, posters, here) then
 			Groups.hidden = Groups.hidden + 1
+		elseif info.hasSelf then
+			own[#own + 1] = id
+		elseif db.friendsFirst ~= false and Known(info) then
+			known[#known + 1] = id
+		else
+			rest[#rest + 1] = id
 		end
+	end
+	local n = 0
+	for _, list in ipairs({ own, known, rest }) do
+		for _, id in ipairs(list) do
+			n = n + 1
+			results[n] = id
+		end
+	end
+	for i = #results, n + 1, -1 do
+		results[i] = nil
 	end
 end
 
@@ -324,6 +418,7 @@ function Groups.ShowAll()
 	wipe(ns.db.hideClasses)
 	wipe(ns.db.hideRoles)
 	ns.db.minLevel, ns.db.maxLevel = 0, 0
+	ns.db.zoneRange = -1
 	Groups.Changed()
 end
 
@@ -437,7 +532,50 @@ local function MakePanel()
 		ns.db.hideSaleNotes = on and true or false
 		Groups.Changed()
 	end)
-	y = y - 30
+	y = y - 24
+	Box(12, y, L["Hide notes with my chat words"], function()
+		return ns.db.noteWords == true
+	end, function(on)
+		ns.db.noteWords = on and true or false
+		Groups.Changed()
+	end)
+	y = y - 24
+	Box(12, y, L["Hide players I ignore"], function()
+		return ns.db.hideIgnored ~= false
+	end, function(on)
+		ns.db.hideIgnored = on and true or false
+		Groups.Changed()
+	end)
+	y = y - 24
+	Box(12, y, L["Friends and guild first"], function()
+		return ns.db.friendsFirst ~= false
+	end, function(on)
+		ns.db.friendsFirst = on and true or false
+		Groups.Changed()
+	end)
+	y = y - 32
+	-- Distance: < Up to 2 zones away > (own buttons, no menus)
+	local dist = Kit.Text(panel, 12, C.gold)
+	dist:SetPoint("TOPLEFT", 12, y - 4)
+	dist:SetText(L["Distance"])
+	local range = Kit.Text(panel, 12, C.text)
+	local function Step(text, delta)
+		local b = Kit.FlatButton(panel, text, 24, function()
+			Groups.StepRange(delta)
+			range:SetText(Groups.RangeLabel(ns.db.zoneRange))
+			Groups.Changed()
+		end)
+		b:SetHeight(22)
+		return b
+	end
+	local back, forward = Step("<", -1), Step(">", 1)
+	back:SetPoint("TOPLEFT", 70, y)
+	range:SetPoint("LEFT", back, "RIGHT", 10, 0)
+	range:SetWidth(150)
+	forward:SetPoint("LEFT", range, "RIGHT", 10, 0)
+	panel.range = range
+	range:SetText(Groups.RangeLabel(ns.db.zoneRange))
+	y = y - 34
 	local level = Kit.Text(panel, 12, C.gold)
 	level:SetPoint("TOPLEFT", 12, y - 4)
 	level:SetText(L["Level"])
@@ -475,6 +613,7 @@ function Groups.Changed(quiet)
 		for _, box in ipairs(panel.levels) do
 			box.Paint()
 		end
+		panel.range:SetText(Groups.RangeLabel(ns.db.zoneRange))
 	end
 	if not quiet then
 		Groups.Refresh()

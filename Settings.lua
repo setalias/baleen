@@ -384,6 +384,41 @@ local function BuildGroups(page)
 			ns.db.hideSaleNotes = v and true or false
 			ns.Groups.Changed()
 		end)
+	page:Check(L["Hide notes with my chat words"], L["Groups whose note has a word from your Chat list."], function()
+			return ns.db.noteWords == true
+		end, function(v)
+			ns.db.noteWords = v and true or false
+			ns.Groups.Changed()
+		end)
+	page:Check(L["Hide players I ignore"], L["Listings by anyone on your ignore list."], function()
+			return ns.db.hideIgnored ~= false
+		end, function(v)
+			ns.db.hideIgnored = v and true or false
+			ns.Groups.Changed()
+		end)
+	page:Check(L["Friends and guild first"], L["Groups with a friend or guildmate go to the top."], function()
+			return ns.db.friendsFirst ~= false
+		end, function(v)
+			ns.db.friendsFirst = v and true or false
+			ns.Groups.Changed()
+		end)
+	page:Section(L["Distance"], L["where the player, or a group's leader, is now"])
+	local ranges = ns.Zones.RANGES
+	local far = L["Zones from where you stand. Players in a dungeon or a zone Baleen doesn't know stay."]
+	page:Slider(L["How far away"], far,
+		1, #ranges, 1, function()
+			for i, v in ipairs(ranges) do
+				if v == ns.db.zoneRange then
+					return i
+				end
+			end
+			return 1
+		end, function(i)
+			ns.db.zoneRange = ranges[i] or -1
+			ns.Groups.Changed(true)
+		end, function(i)
+			return ns.Groups.RangeLabel(ranges[i])
+		end)
 	page:Section(L["Role"], L["players who play it, groups that need it"])
 	for _, r in ipairs(ns.Groups.ROLES) do
 		local key = r[1]

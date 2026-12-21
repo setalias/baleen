@@ -30,6 +30,7 @@ Locales\deDE.lua
 Locales\frFR.lua
 Locales\esES.lua
 Chat.lua
+Zones.lua
 Groups.lua
 Welcome.lua
 Settings.lua

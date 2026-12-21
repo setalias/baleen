@@ -72,7 +72,7 @@ test("group finder: carry hidden by default, own listing kept", function()
 	local ns = Mock.Login(s)
 	local r = { 10, 11, 12, 13 }
 	LFGBrowseUtil_SortSearchResults(r) -- the game's sort, with our hook after it
-	eq(table.concat(r, ","), "11,12,13", "results")
+	eq(table.concat(r, ","), "12,11,13", "results (own listing on top)")
 	eq(ns.Groups.hidden, 1, "hidden")
 	ns.db.groupsOn = false
 	r = { 10, 11 }
@@ -148,6 +148,60 @@ test("adding a word to show turns show only on and says so; a hide word turns it
 	Type(edits[1], "gdkp")
 	eq(ns.db.words.gdkp, true, "hide word added")
 	eq(ns.db.showOnly, false, "back to hiding")
+	assert(not ns.lastError, tostring(ns.lastError))
+end)
+
+test("zones: steps between zones, other continent, unknown", function()
+	local ns = Mock.Login(Mock.DefaultState())
+	local Z = ns.Zones
+	eq(Z.Steps(1429, 1429), 0, "same")
+	eq(Z.Steps(1429, 1436), 1, "Elwynn to Westfall")
+	eq(Z.Steps(1436, 1434), 2, "Westfall to Stranglethorn")
+	eq(Z.Steps(1429, 1411), math.huge, "other continent")
+	eq(Z.Steps(1429, 9999), nil, "unknown")
+	-- every neighbour link goes both ways
+	for id, z in pairs(Z.MAP) do
+		for _, n in ipairs(z[2]) do
+			local back = false
+			for _, m in ipairs(Z.MAP[n][2]) do
+				back = back or m == id
+			end
+			assert(back, id .. " -> " .. n .. " has no way back")
+		end
+	end
+end)
+
+test("group finder: distance, ignore list, note words, friends first", function()
+	local s = Mock.DefaultState()
+	s.results = {
+		[1] = { numMembers = 1, leaderName = "Near", leader = { areaName = "Westfall" } },
+		[2] = { numMembers = 1, leaderName = "Far", leader = { areaName = "Stranglethorn Vale" } },
+		[3] = { numMembers = 1, leaderName = "Nobody", leader = { areaName = "Deadmines" } },
+		[4] = { numMembers = 2, leaderName = "Pal", numGuildMates = 1, leader = { areaName = "Durotar" } },
+		[5] = { numMembers = 2, leaderName = "Rude", leader = {} },
+		[6] = { numMembers = 2, leaderName = "Seller", comment = "chill run, no drama", leader = {} },
+	}
+	local ns = Mock.Login(s)
+	local names = { [1429] = "Elwynn Forest", [1436] = "Westfall", [1434] = "Stranglethorn Vale", [1411] = "Durotar" }
+	_G.C_Map = {
+		GetMapInfo = function(id) return names[id] and { name = names[id] } end,
+		GetBestMapForUnit = function() return 1429 end,
+	}
+	_G.C_FriendList = { IsIgnored = function(name) return name == "Rude" end }
+	local r = { 1, 2, 3, 4, 5, 6 }
+	ns.Groups.Filter(r)
+	eq(table.concat(r, ","), "4,1,2,3,6", "ignored gone, guild first")
+	ns.db.noteWords = true
+	ns.db.words.drama = true
+	ns.db.zoneRange = 1
+	r = { 1, 2, 3, 4, 5, 6 }
+	ns.Groups.Filter(r)
+	eq(table.concat(r, ","), "1,3", "too far and other continent gone, unknown kept, note word gone")
+	ns.db.zoneRange = 99
+	r = { 1, 2, 3, 4 }
+	ns.Groups.Filter(r)
+	eq(table.concat(r, ","), "1,2,3", "same continent")
+	eq(ns.Groups.RangeLabel(2), "Up to 2 zones away", "label")
 	assert(not ns.lastError, tostring(ns.lastError))
 end)
 

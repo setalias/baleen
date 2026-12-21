@@ -48,6 +48,10 @@ local DEFAULTS = {
 	groupsOn = true, -- the group finder filter's power button
 	hideStyles = {}, -- [playstyle value] = true: hidden in the group finder
 	hideSaleNotes = true, -- hide listings whose note sells something ("WTS tribute loot 75g")
+	noteWords = false, -- hide listings whose note has one of the chat words
+	hideIgnored = true, -- hide listings posted by players on the ignore list
+	friendsFirst = true, -- listings with friends or guildmates go to the top
+	zoneRange = -1, -- Zones.RANGES value: -1 any, 0 same zone, 1-3 zones away, 99 same continent
 	hideRoles = {}, -- ["tank"|"healer"|"dps"] = true: players who only play hidden roles, groups that only need them
 	hideClasses = {}, -- [class file name] = true: listings by this class hidden (a group's leader, or the player)
 	minLevel = 0, -- listings below this level hidden (0 = any; a group's leader, or the player)

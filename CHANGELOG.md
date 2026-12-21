@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Group finder: hide players more than a few zones away from you (or on another continent), from the Filter button or settings.
+- Group finder: hide groups whose note has one of your chat words (optional), and listings by players on your ignore list (on by default).
+- Group finder: groups with a friend or guildmate go to the top.
+
 ## 0.3.2
 
 - Adding a word under Words to show now switches to showing only those words, with a short note saying so. While that is on, the Words to hide section folds away.
