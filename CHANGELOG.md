@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - Fixed: the "Baleen tried to call the protected function Search" error after posting a group, once more. Search again no longer goes through the game's own group finder code, and Baleen no longer hooks the game's dropdowns.
 - Group finder: hide players more than a few zones away from you (or on another continent), from the Filter button or settings.
