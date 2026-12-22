@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.1
 
 - Turning Group filtering off with its power button now also takes Baleen's Filter and Search again buttons off the Looking For Group window, so another group finder addon has it to itself.
 
