@@ -73,7 +73,6 @@ ns.AddLocale("deDE", {
 	["Settings"] = "Einstellungen",
 	["Shaman"] = "Schamane",
 	["Shouting in capitals, like \"SELLING ALL BOOSTS\"."] = "Geschrei in Großbuchstaben, wie \"SELLING ALL BOOSTS\".",
-	["Show all"] = "Alle zeigen",
 	["Show hidden messages"] = "Ausgeblendete Nachrichten zeigen",
 	["Show the minimap button"] = "Minikartenknopf zeigen",
 	["Swap the minimap button's clicks"] = "Klicks des Minikartenknopfs tauschen",
@@ -130,4 +129,5 @@ ns.AddLocale("deDE", {
 	["where the player, or a group's leader, is now"] = "wo der Spieler oder Gruppenleiter gerade ist",
 	["How far away"] = "Wie weit weg",
 	["Zones from where you stand. Players in a dungeon or a zone Baleen doesn't know stay."] = "Zonen von deinem Standort. Spieler in Dungeons oder unbekannten Zonen bleiben.",
+	["Select all"] = "Alle auswählen",
 })

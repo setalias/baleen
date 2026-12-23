@@ -431,6 +431,17 @@ test("remembers the dropdowns; Search again searches without touching them", fun
 	ns.Groups.Changed()
 	eq(searched and searched.c, 2, "a filter change searches again")
 	local filterButton = ns.Groups.filterButton
+	ns.Groups.filterButton:GetScript("OnClick")(ns.Groups.filterButton)
+	local panel = rawget(ns.Groups, "panel")
+	assert(panel, "panel made")
+	do
+		eq(panel:IsShown(), true, "panel open")
+		panel.close:GetScript("OnClick")(panel.close)
+		eq(panel:IsShown(), false, "X closes it")
+		ns.Groups.filterButton:GetScript("OnClick")(ns.Groups.filterButton)
+		panel.watcher:GetScript("OnEvent")(panel.watcher, "GLOBAL_MOUSE_DOWN")
+		eq(panel:IsShown(), false, "a click outside closes it")
+	end
 	assert(filterButton, "Filter button made")
 	do
 		ns.db.groupsOn = false

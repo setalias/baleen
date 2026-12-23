@@ -73,7 +73,6 @@ ns.AddLocale("esES", {
 	["Settings"] = "Ajustes",
 	["Shaman"] = "Chamán",
 	["Shouting in capitals, like \"SELLING ALL BOOSTS\"."] = "Gritos en mayúsculas, como \"SELLING ALL BOOSTS\".",
-	["Show all"] = "Mostrar todo",
 	["Show hidden messages"] = "Mostrar mensajes ocultos",
 	["Show the minimap button"] = "Mostrar el botón del minimapa",
 	["Swap the minimap button's clicks"] = "Intercambiar los clics del botón del minimapa",
@@ -130,4 +129,5 @@ ns.AddLocale("esES", {
 	["where the player, or a group's leader, is now"] = "dónde está ahora el jugador o el líder",
 	["How far away"] = "Qué tan lejos",
 	["Zones from where you stand. Players in a dungeon or a zone Baleen doesn't know stay."] = "Zonas desde donde estás. Los jugadores en mazmorras o zonas desconocidas se quedan.",
+	["Select all"] = "Seleccionar todo",
 })

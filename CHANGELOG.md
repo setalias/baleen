@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The group finder's Filter panel has an X to close it and closes when you click anywhere outside it. "Show all" is now "Select all".
+
 ## 0.4.2
 
 - Under What to filter, the hide choice now reads "Hide messages with these words", so both choices say "these words".

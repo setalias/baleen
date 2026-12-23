@@ -454,7 +454,7 @@ local function BuildGroups(page)
 		ns.db.maxLevel = v
 		ns.Groups.Changed(true)
 	end, Any)
-	page:Buttons({ { L["Show all"], 110, ns.Groups.ShowAll } })
+	page:Buttons({ { L["Select all"], 110, ns.Groups.ShowAll } })
 	page:Section(L["Search"])
 	page:Check(L["Remember my search"], L["A Search again button searches your last category and dungeons."],
 		function()

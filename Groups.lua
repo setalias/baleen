@@ -482,16 +482,49 @@ local function LevelBox(parent, key)
 end
 
 -- The checklist under the button: playstyles on the left, classes on the right, a level range under
--- them, Show all and Settings.
+-- them, Select all and Settings. A small X closes it, and so does a click anywhere outside it.
 local function MakePanel()
 	local C = Kit.COLORS
 	panel = CreateFrame("Frame", nil, button)
+	Groups.panel = panel -- for tests
 	panel:SetFrameStrata("FULLSCREEN_DIALOG")
 	panel:SetPoint("TOPRIGHT", button, "BOTTOMRIGHT", 0, -4)
 	panel:EnableMouse(true)
 	Kit.Tex(panel, C.bg or { 0.06, 0.05, 0.1, 0.97 }):SetAllPoints()
 	Kit.Outline(panel, C.border)
 	panel.boxes = {}
+	local close = CreateFrame("Button", nil, panel)
+	close:SetSize(28, 28) -- the X stays small; the click area is the whole corner
+	close:SetPoint("TOPRIGHT", 0, 0)
+	local mark = close:CreateTexture(nil, "ARTWORK")
+	mark:SetTexture(Kit.MEDIA .. "close")
+	mark:SetSize(9, 9)
+	mark:SetPoint("CENTER", 1, 1)
+	mark:SetVertexColor(C.dim[1], C.dim[2], C.dim[3])
+	close:SetScript("OnEnter", function()
+		mark:SetVertexColor(C.gold[1], C.gold[2], C.gold[3])
+	end)
+	close:SetScript("OnLeave", function()
+		mark:SetVertexColor(C.dim[1], C.dim[2], C.dim[3])
+	end)
+	close:SetScript("OnClick", function()
+		panel:Hide()
+	end)
+	panel.close = close -- for tests
+	-- A click outside the panel (and outside the Filter button, which toggles it) closes it.
+	local watcher = CreateFrame("Frame")
+	watcher:SetScript("OnEvent", function()
+		if panel:IsShown() and not panel:IsMouseOver() and not button:IsMouseOver() then
+			panel:Hide()
+		end
+	end)
+	panel:SetScript("OnShow", function()
+		watcher:RegisterEvent("GLOBAL_MOUSE_DOWN")
+	end)
+	panel:SetScript("OnHide", function()
+		watcher:UnregisterEvent("GLOBAL_MOUSE_DOWN")
+	end)
+	panel.watcher = watcher -- for tests
 	local function Title(text, x)
 		local fs = Kit.Text(panel, 12, C.gold)
 		fs:SetPoint("TOPLEFT", x, -10)
@@ -608,7 +641,7 @@ local function MakePanel()
 	hint:SetPoint("LEFT", panel.levels[2], "RIGHT", 10, 0)
 	hint:SetText(L["empty = any"])
 	y = y - 34
-	local all = Kit.FlatButton(panel, L["Show all"], 96, Groups.ShowAll)
+	local all = Kit.FlatButton(panel, L["Select all"], 96, Groups.ShowAll)
 	all:SetHeight(22)
 	all:SetPoint("TOPLEFT", 12, y)
 	local more = Kit.FlatButton(panel, L["Settings"], 96, function()
