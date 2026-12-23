@@ -2,7 +2,6 @@
 -- line falls back to English. Machine-assisted: a native speaker check is welcome.
 local _, ns = ...
 ns.AddLocale("frFR", {
-	["A Search again button searches your last category and dungeons."] = "Un bouton Rechercher à nouveau cherche votre dernière catégorie et vos derniers donjons.",
 	["Add a word"] = "Ajouter un mot",
 	["Ads with a <Guild Name> tag or two recruiting words."] = "Annonces avec une balise <Nom de guilde> ou deux mots de recrutement.",
 	["Also hides \"W T S\", \"w.t.s\" and \"w-t-s\"."] = "Masque aussi \"W T S\", \"w.t.s\" et \"w-t-s\".",
@@ -60,15 +59,12 @@ ns.AddLocale("frFR", {
 	["Paladin"] = "Paladin",
 	["Playstyle"] = "Style de jeu",
 	["Priest"] = "Prêtre",
-	["Remember my search"] = "Retenir ma recherche",
 	["Remove"] = "Retirer",
 	["Right-click: hidden messages"] = "Clic droit : messages masqués",
 	["Right-click: settings"] = "Clic droit : paramètres",
 	["Rogue"] = "Voleur",
 	["Role"] = "Rôle",
 	["Say"] = "Dire",
-	["Search"] = "Recherche",
-	["Search again"] = "Rechercher à nouveau",
 	["Services"] = "Services",
 	["Settings"] = "Paramètres",
 	["Shaman"] = "Chaman",
@@ -130,4 +126,5 @@ ns.AddLocale("frFR", {
 	["How far away"] = "Distance maximale",
 	["Zones from where you stand. Players in a dungeon or a zone Baleen doesn't know stay."] = "Zones depuis votre position. Les joueurs en donjon ou dans une zone inconnue restent.",
 	["Select all"] = "Tout sélectionner",
+	["Changes show on the next search (Refresh)."] = "Les changements s'appliquent à la prochaine recherche (Actualiser).",
 })

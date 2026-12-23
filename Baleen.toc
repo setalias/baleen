@@ -33,4 +33,7 @@ Chat.lua
 Zones.lua
 Groups.lua
 Welcome.lua
+#@do-not-package@
+Probe.lua
+#@end-do-not-package@
 Settings.lua

@@ -2,7 +2,6 @@
 -- line falls back to English. Machine-assisted: a native speaker check is welcome.
 local _, ns = ...
 ns.AddLocale("deDE", {
-	["A Search again button searches your last category and dungeons."] = "Ein Knopf \"Erneut suchen\" sucht deine letzte Kategorie und Dungeons.",
 	["Add a word"] = "Wort hinzufügen",
 	["Ads with a <Guild Name> tag or two recruiting words."] = "Werbung mit einem <Gildenname> oder zwei Werbewörtern.",
 	["Also hides \"W T S\", \"w.t.s\" and \"w-t-s\"."] = "Blendet auch \"W T S\", \"w.t.s\" und \"w-t-s\" aus.",
@@ -60,15 +59,12 @@ ns.AddLocale("deDE", {
 	["Paladin"] = "Paladin",
 	["Playstyle"] = "Spielstil",
 	["Priest"] = "Priester",
-	["Remember my search"] = "Meine Suche merken",
 	["Remove"] = "Entfernen",
 	["Right-click: hidden messages"] = "Rechtsklick: ausgeblendete Nachrichten",
 	["Right-click: settings"] = "Rechtsklick: Einstellungen",
 	["Rogue"] = "Schurke",
 	["Role"] = "Rolle",
 	["Say"] = "Sagen",
-	["Search"] = "Suche",
-	["Search again"] = "Erneut suchen",
 	["Services"] = "Dienstleistungen",
 	["Settings"] = "Einstellungen",
 	["Shaman"] = "Schamane",
@@ -130,4 +126,5 @@ ns.AddLocale("deDE", {
 	["How far away"] = "Wie weit weg",
 	["Zones from where you stand. Players in a dungeon or a zone Baleen doesn't know stay."] = "Zonen von deinem Standort. Spieler in Dungeons oder unbekannten Zonen bleiben.",
 	["Select all"] = "Alle auswählen",
+	["Changes show on the next search (Refresh)."] = "Änderungen gelten ab der nächsten Suche (Aktualisieren).",
 })

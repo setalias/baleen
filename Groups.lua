@@ -313,110 +313,12 @@ function Groups.Filter(results)
 end
 
 -- ----------------------------------------------------------------- searching
--- Baleen never writes into the game's group finder (its dropdowns, its result list): addon writes
--- there tainted the game's own search after posting a group (ADDON_ACTION_BLOCKED on Search). Our
--- searches go straight to the game from the player's own click; the game shows the results itself.
-
--- The search the window shows: its own dropdowns when set, else the last one Baleen ran or saw.
-function Groups.CurrentSearch()
-	local cat = LFGBrowseFrame and LFGBrowseFrame.CategoryDropdown
-	local act = LFGBrowseFrame and LFGBrowseFrame.ActivityDropdown
-	local category = type(cat) == "table" and cat.GetValue and cat:GetValue() or 0
-	if type(category) == "number" and category > 0 then
-		local list = {}
-		for i, id in ipairs(type(act) == "table" and type(act.selectedValues) == "table" and act.selectedValues or {}) do
-			list[i] = id
-		end
-		return category, list
-	end
-	return Groups.lastCategory or ns.db.lastCategory or 0, Groups.lastActivities or ns.db.lastActivities or {}
-end
-
--- Every activity in a category the player's level suits, like the game's own list. Built here from
--- the C API on purpose: the game's Lua helper keeps a settings cache, and filling that cache from
--- addon code tainted the game's own search after posting (ADDON_ACTION_BLOCKED on Search).
-function Groups.Activities(category)
-	local ok, all = pcall(C_LFGList.GetAvailableActivities, category)
-	if not ok or type(all) ~= "table" then
-		return {}
-	end
-	local anyLevel = type(GetCVarBool) == "function" and GetCVarBool("disableSuggestedLevelActivityFilter")
-	local level = UnitLevel("player")
-	local list = {}
-	for _, id in ipairs(all) do
-		local keep = true
-		if not anyLevel and type(level) == "number" then
-			local fine, info = pcall(C_LFGList.GetActivityInfoTable, id)
-			if fine and type(info) == "table" then
-				local low, high = info.minLevelSuggestion or 0, info.maxLevelSuggestion or 0
-				keep = not ((low > 0 and low > level) or (high > 0 and high < level))
-			end
-		end
-		if keep then
-			list[#list + 1] = id
-		end
-	end
-	return list
-end
-
--- Sends a search to the game. Only from a click or key press (the game requires one).
-function Groups.Search(category, activities)
-	if type(category) ~= "number" or category <= 0 or not C_LFGList.Search then -- restricted-ok: existence check
-		return
-	end
-	local ids = {}
-	for i, id in ipairs(activities or {}) do
-		ids[i] = id
-	end
-	if #ids == 0 then
-		ids = Groups.Activities(category)
-	end
-	Groups.lastCategory, Groups.lastActivities = category, ids
-	C_LFGList.Search(category, 0, 0, nil, false, nil, ids) -- restricted-ok: only called from a click
-end
-
--- Applies a filter change: searches again from the player's click, so the list shows it.
-function Groups.Refresh()
-	if LFGBrowseFrame and LFGBrowseFrame:IsShown() then
-		local category, activities = Groups.CurrentSearch()
-		local ok, err = pcall(Groups.Search, category, activities)
-		if not ok then
-			ns.Fault(err)
-		end
-	end
-end
-
--- Saves what the game's two dropdowns show, for Search again. Read only, and only from our own
--- event and the window closing: no hooks on the game's dropdowns.
-function Groups.Remember()
-	if ns.db.groupsOn == false then
-		return
-	end
-	local cat = LFGBrowseFrame and LFGBrowseFrame.CategoryDropdown
-	local act = LFGBrowseFrame and LFGBrowseFrame.ActivityDropdown
-	local category = type(cat) == "table" and type(cat.GetValue) == "function" and cat:GetValue() or 0
-	if type(category) ~= "number" or category <= 0 then
-		return
-	end
-	local list = {}
-	for i, id in ipairs(type(act) == "table" and type(act.selectedValues) == "table" and act.selectedValues or {}) do
-		list[i] = id
-	end
-	ns.db.lastCategory, ns.db.lastActivities = category, list
-end
-
--- The "Search again" button's tooltip text: the remembered dungeons.
-function Groups.LastSearchText()
-	local names = {}
-	for _, id in ipairs(ns.db.lastActivities or {}) do
-		local ok, info = pcall(C_LFGList.GetActivityInfoTable, id)
-		local name = ok and type(info) == "table" and (info.fullName or info.shortName)
-		if type(name) == "string" then
-			names[#names + 1] = name
-		end
-	end
-	return #names > 0 and table.concat(names, ", ") or nil
-end
+-- Baleen never searches and never writes into the game's group finder. Every way an addon can
+-- start a search (C_LFGList.Search from its own click, the game's Lua helpers, refilling the
+-- dropdowns, posting) ended with the game's own search after posting blocked as Baleen's
+-- (ADDON_ACTION_BLOCKED on Search): a search Baleen starts makes the game answer inside Baleen's
+-- call, so its own search state ends up marked as Baleen's. Filter changes show on the game's
+-- next search (its Refresh button, or a new pick in the dropdowns).
 
 -- ----------------------------------------------------------------- the Filter button
 
@@ -650,14 +552,16 @@ local function MakePanel()
 	end)
 	more:SetHeight(22)
 	more:SetPoint("LEFT", all, "RIGHT", 8, 0)
-	panel:SetSize(380, -y + 34)
+	local next = Kit.Text(panel, 11, C.dim)
+	next:SetPoint("TOPLEFT", 12, y - 30)
+	next:SetText(L["Changes show on the next search (Refresh)."])
+	panel:SetSize(380, -y + 52)
 	panel:Hide()
 end
 
 -- Brings the checklist, the button and the settings window up to date, and the list too.
--- quiet: no new search (for changes that may not come from a click, like a slider drag or a box
--- losing focus; the game only allows a search inside a click or key press).
-function Groups.Changed(quiet)
+-- Changes show on the game's next search: Baleen never searches itself.
+function Groups.Changed()
 	if panel then
 		for _, cb in ipairs(panel.boxes) do
 			cb.Paint()
@@ -666,9 +570,6 @@ function Groups.Changed(quiet)
 			box.Paint()
 		end
 		panel.range:SetText(Groups.RangeLabel(ns.db.zoneRange))
-	end
-	if not quiet then
-		Groups.Refresh()
 	end
 	ButtonText()
 	if Groups.ShowAgain then
@@ -710,37 +611,13 @@ local function MakeButton()
 	else
 		button:SetPoint("TOPRIGHT", LFGBrowseFrame, "TOPRIGHT", -60, -110)
 	end
-	-- Search again: the last category and dungeons, searched from this click.
-	local again = Kit.FlatButton(LFGBrowseFrame, L["Search again"], 120, function()
-		local ok, err = pcall(Groups.Search, ns.db.lastCategory, ns.db.lastActivities)
-		if not ok then
-			ns.Fault(err)
-		end
-	end)
-	again:SetHeight(22)
-	again:SetPoint("RIGHT", button, "LEFT", -8, 0)
-	again:HookScript("OnEnter", function()
-		GameTooltip:SetOwner(again, "ANCHOR_TOP")
-		GameTooltip:AddLine(L["Search again"])
-		local names = Groups.LastSearchText()
-		if names then
-			GameTooltip:AddLine(names, 1, 1, 1, true)
-		end
-		GameTooltip:Show()
-	end)
-	again:HookScript("OnLeave", function()
-		GameTooltip:Hide()
-	end)
-	-- With group filtering off, Baleen steps out of the window: no Filter or Search again button
-	-- (for players who filter with another addon).
+	-- With group filtering off, Baleen steps out of the window: no Filter button (for players who
+	-- filter with another addon).
 	local function ShowAgain()
-		local on = ns.db.groupsOn ~= false
-		button:SetShown(on)
-		again:SetShown(on and ns.db.rememberSearch ~= false and (ns.db.lastCategory or 0) > 0)
+		button:SetShown(ns.db.groupsOn ~= false)
 	end
 	Groups.ShowAgain = ShowAgain
 	LFGBrowseFrame:HookScript("OnShow", ShowAgain)
-	LFGBrowseFrame:HookScript("OnHide", Groups.Remember)
 	ShowAgain()
 	button:HookScript("OnHide", function()
 		if panel then
@@ -773,12 +650,6 @@ end
 
 function Groups.Setup()
 	Hook()
-	ns.On("LFG_LIST_SEARCH_RESULTS_RECEIVED", function()
-		pcall(Groups.Remember)
-		if Groups.ShowAgain then
-			Groups.ShowAgain()
-		end
-	end)
 	ns.On("ADDON_LOADED", function(_, name)
 		if name == "Blizzard_GroupFinder_VanillaStyle" then
 			Hook()

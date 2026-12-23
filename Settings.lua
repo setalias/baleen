@@ -455,16 +455,6 @@ local function BuildGroups(page)
 		ns.Groups.Changed(true)
 	end, Any)
 	page:Buttons({ { L["Select all"], 110, ns.Groups.ShowAll } })
-	page:Section(L["Search"])
-	page:Check(L["Remember my search"], L["A Search again button searches your last category and dungeons."],
-		function()
-			return ns.db.rememberSearch ~= false
-		end, function(v)
-			ns.db.rememberSearch = v and true or false
-			if ns.Groups.ShowAgain then
-				ns.Groups.ShowAgain()
-			end
-		end)
 end
 
 local function Pages()
@@ -509,7 +499,7 @@ function Settings.Window()
 			end,
 			defaults = ns.DEFAULTS,
 			onReset = function()
-				ns.Groups.Refresh()
+				ns.Groups.Changed()
 			end,
 			header = { texture = ns.MEDIA .. "banner", width = BANNER_W, height = BANNER_H, texWidth = 1024,
 				texHeight = 256 },

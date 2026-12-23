@@ -56,9 +56,6 @@ local DEFAULTS = {
 	hideClasses = {}, -- [class file name] = true: listings by this class hidden (a group's leader, or the player)
 	minLevel = 0, -- listings below this level hidden (0 = any; a group's leader, or the player)
 	maxLevel = 0, -- listings above this level hidden (0 = any)
-	rememberSearch = true, -- "Search again" button for the last category and activities
-	lastCategory = 0,
-	lastActivities = {}, -- activity IDs picked in the group finder's second dropdown
 	stylesSeeded = false,
 	welcomed = false, -- the welcome card was shown (once per account)
 	minimapHide = false,
@@ -177,6 +174,12 @@ local COMMANDS = {
 	off = function()
 		ns.db.chatOn = false
 		ns.Print(L["Chat filter off."])
+	end,
+	probe = function()
+		if ns.Probe then
+			local list = ns.Probe.Take("by hand") or {}
+			ns.Print(("probe: %d tainted values saved (/reload to write them)"):format(#list))
+		end
 	end,
 	welcome = function()
 		ns.Welcome.Show()

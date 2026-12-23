@@ -16,7 +16,6 @@ Languages: English, Deutsch, Français, Español.
 *   **Cleaner group finder.** Hide carry runs and sales tucked in the note.
 *   **Find your spot.** Filter by role, class and level.
 *   **One click away.** Filter button right on the LFG window.
-*   **Search again.** Your last category and dungeons with one click.
 
 ## Getting started
 1. Install Baleen and log in. Sales words are already hidden.
