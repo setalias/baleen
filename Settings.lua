@@ -222,11 +222,11 @@ local function BuildChat(page)
 		return ns.db.showOnly == true
 	end
 	page.whatItem = page:Section(L["What to filter"])
-	page:Check(L["Hide messages with my hide words"], L["The usual way: ads with your words go away."], Hiding, function()
+	page:Check(L["Hide messages with these words"], L["The usual way: ads with your words go away."], Hiding, function()
 		ns.db.showOnly = false
 		page.window:Refresh()
 	end)
-	page:Check(L["Only show messages with my show words"], L["For a quick search. Your hide list stays as it is."],
+	page:Check(L["Only show messages with these words"], L["For a quick search. Your hide list stays as it is."],
 		Showing, function()
 			ns.db.showOnly = true
 			page.window:Refresh()
