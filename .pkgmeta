@@ -8,6 +8,7 @@ ignore:
   - README.md
   - CONTRIBUTING.md
   - tests
+  - Probe.lua
   - tools
   - media/banner.png
   - media/logo.png

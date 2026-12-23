@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.3
 
 - Fixed: the "Baleen tried to call the protected function Search" error after posting a group. Baleen no longer searches by itself at all. The Search again button is gone, and filter changes show on the game's next search (its Refresh button).
 - The group finder's Filter panel has an X to close it and closes when you click anywhere outside it. "Show all" is now "Select all".
