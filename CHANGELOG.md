@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+### Changed
+- The settings menu and windows have a new look, in the style of the game's own: metal frame, worn brown panels, red buttons, and your other addons from this family as tabs down the right side. Prefer the old look? Click Menu look at the bottom of any settings page. It changes all of them at once.
+
 ## 0.4.3
 
 - Fixed: the "Baleen tried to call the protected function Search" error after posting a group. Baleen no longer searches by itself at all. The Search again button is gone, and filter changes show on the game's next search (its Refresh button).
