@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Menu rows no longer flicker under the mouse.
+
 ## 0.5.0
 
 ### Changed
