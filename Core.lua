@@ -38,6 +38,7 @@ local DEFAULTS = {
 	words = {}, -- [word] = true (filled with STARTER_WORDS on first login; "Reset page" puts them back)
 	wordsSeeded = false,
 	channels = {}, -- [kind] = true/false, missing = CHANNEL_DEFAULTS
+	hideWords = true, -- hide messages with the words; off with showOnly off too = no chat filtering
 	showOnly = false, -- true: the reverse filter, only messages with a showWords word stay (back to false at login)
 	showWords = {}, -- [word] = true: the words the reverse filter looks for
 	spaced = true, -- also catch "W T S", "w.t.s", "w-t-s"
@@ -133,7 +134,7 @@ ns.On("PLAYER_LOGIN", function()
 	end
 	local isNew = type(BaleenDB) ~= "table" and type(_G.ChatFilterDB) ~= "table" and type(_G.LFGFilterDB) ~= "table"
 	local db = ns.InitDB()
-	db.showOnly = false -- the reverse filter is for a search, so every login starts back on hiding
+	db.showOnly = false -- the reverse filter is for a search, so every login goes back to what hideWords says
 	TakeOldSettings(db)
 	if not db.wordsSeeded then
 		for _, w in ipairs(ns.STARTER_WORDS) do
@@ -169,6 +170,9 @@ local COMMANDS = {
 	end,
 	on = function()
 		ns.db.chatOn = true
+		if not ns.db.showOnly then
+			ns.db.hideWords = true -- with both choices off, "on" would still filter nothing
+		end
 		ns.Print(L["Chat filter on."])
 	end,
 	off = function()
@@ -209,6 +213,9 @@ SlashCmdList.BALEEN = function(input)
 			return
 		end
 		ns.db.words[word] = (cmd == "add") or nil
+		if cmd == "add" then
+			ns.db.hideWords = true
+		end
 		ns.Print((cmd == "add" and L["Hiding \"%s\"."] or L["No longer hiding \"%s\"."]):format(word))
 		if ns.Settings.Refresh then
 			ns.Settings.Refresh()
@@ -224,7 +231,7 @@ SlashCmdList.BALEEN = function(input)
 			ns.db.showOnly = not ns.db.showOnly
 		end
 		ns.Print(ns.db.showOnly and L["Only showing messages with your words. /baleen only to go back."]
-			or L["Back to hiding messages with your words."])
+			or ns.db.hideWords and L["Back to hiding messages with your words."] or L["Chat filter off."])
 		if ns.Settings.Refresh then
 			ns.Settings.Refresh()
 		end

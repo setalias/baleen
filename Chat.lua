@@ -199,6 +199,9 @@ function Chat.Decide(event, text, author, channelName, now)
 		-- The reverse filter: keep only messages with a word the player looks for. Not logged.
 		return not Chat.Match(text, db.showWords, db.spaced), kind, nil, true
 	end
+	if not db.hideWords then
+		return false -- both choices under "What to filter" are off
+	end
 	local word = Chat.Match(text, db.words, db.spaced)
 	if word then
 		return true, kind, word

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- Under What to filter, you can now untick both choices to turn chat filtering off.
+
 ### Fixed
 - Menu rows no longer flicker under the mouse.
 

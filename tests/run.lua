@@ -458,5 +458,57 @@ test("show only: keeps messages with a show word, hide list untouched, back to h
 	eq(ns.db.showOnly, false, "/baleen only again goes back")
 end)
 
+test("what to filter: both choices can be unticked, and then nothing is hidden", function()
+	local state = Mock.DefaultState()
+	local ns = Mock.Login(state)
+	ns.db.recruit, ns.db.caps = true, true
+	ns.Settings.Open("chat")
+	local page = ns.Settings.window.pages.chat
+	local checks = {}
+	for _, item in ipairs(page.items) do
+		if item.check then
+			checks[#checks + 1] = item.check
+		end
+	end
+	local hide, show = checks[1], checks[2]
+	local function Click(c)
+		c:GetScript("OnClick")(c)
+	end
+	local function State(h, s, what)
+		eq(ns.db.hideWords == true and not ns.db.showOnly, h, what .. " (hide)")
+		eq(ns.db.showOnly, s, what .. " (show)")
+	end
+	State(true, false, "start")
+	Click(hide)
+	State(false, false, "hide unticked")
+	eq(Chat("CHAT_MSG_CHANNEL", "wts stuff", nil, nil, 901), false, "word passes")
+	eq(Chat("CHAT_MSG_CHANNEL", "SELLING ALL BOOSTS", nil, nil, 902), false, "caps pass")
+	Click(show)
+	State(false, true, "show ticked")
+	Click(show)
+	State(false, false, "show unticked")
+	Click(hide)
+	State(true, false, "hide ticked")
+	eq(Chat("CHAT_MSG_CHANNEL", "wts stuff", nil, nil, 903), true, "hidden again")
+	Click(show)
+	State(false, true, "show takes over")
+	Click(show)
+	State(false, false, "unticking show does not tick hide")
+	SlashCmdList.BALEEN("on")
+	State(true, false, "/baleen on")
+	-- off stays off at the next login
+	ns.db.hideWords = false
+	state.savedDB = ns.db
+	local ns2 = Mock.Login(state)
+	eq(ns2.db.hideWords, false, "remembered")
+	-- Reset page brings hiding back, also from show only
+	ns2.Settings.Open("chat")
+	ns2.db.showOnly = true
+	ns2.Settings.window.pages.chat:ResetToDefaults()
+	eq(ns2.db.hideWords, true, "reset: hide")
+	eq(ns2.db.showOnly, false, "reset: show")
+	assert(not ns.lastError, tostring(ns.lastError))
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 if failed > 0 then os.exit(1) end

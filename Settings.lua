@@ -17,7 +17,7 @@ local BANNER_W, BANNER_H = 929, 256
 
 -- Every hidden word as a row with a Remove button. Kit rows and buttons, no Blizzard menus.
 -- key: the db table of words ("words" hides, "showWords" is the reverse filter's).
--- enabled() (optional) greys the rows out while the other mode is on.
+-- enabled() (optional) greys the rows out while its mode is off.
 local function WordList(page, key, enabled)
 	local C = Kit.COLORS
 	local rows, words = {}, {}
@@ -171,8 +171,11 @@ Settings.Toast = Toast -- for tests
 
 -- Adding a word to one list turns its mode on (the other list greys out) and says so.
 local function Switch(page, item, showOnly)
-	local changed = (ns.db.showOnly == true) ~= showOnly
+	local changed = (ns.db.showOnly == true) ~= showOnly or not (showOnly or ns.db.hideWords)
 	ns.db.showOnly = showOnly
+	if not showOnly then
+		ns.db.hideWords = true
+	end
 	page.window:Refresh()
 	if changed and showOnly and page.whatItem and C_Timer then
 		-- The hide list folded away: bring the two choices into view above the show list.
@@ -216,19 +219,28 @@ local function BuildChat(page)
 	end } })
 
 	local function Hiding()
-		return not ns.db.showOnly
+		return ns.db.hideWords == true and not ns.db.showOnly
 	end
 	local function Showing()
 		return ns.db.showOnly == true
 	end
+	-- "Reset page" must see hideWords while show only covers it.
+	page.probes[#page.probes + 1] = function()
+		return ns.db.hideWords
+	end
+	-- One or neither can be on. Neither: chat is left alone.
 	page.whatItem = page:Section(L["What to filter"])
-	page:Check(L["Hide messages with these words"], L["The usual way: ads with your words go away."], Hiding, function()
+	page:Check(L["Hide messages with these words"], L["The usual way: ads with your words go away."], Hiding, function(v)
+		ns.db.hideWords = v and true or false
 		ns.db.showOnly = false
 		page.window:Refresh()
 	end)
 	page:Check(L["Only show messages with these words"], L["For a quick search. Your hide list stays as it is."],
-		Showing, function()
-			ns.db.showOnly = true
+		Showing, function(v)
+			ns.db.showOnly = v and true or false
+			if not v then
+				ns.db.hideWords = false -- unticked means off, not back to hiding
+			end
 			page.window:Refresh()
 		end)
 
