@@ -3,7 +3,8 @@
 ## Unreleased
 
 ### Changed
-- Under What to filter, you can now untick both choices to turn chat filtering off.
+- The settings menu has a new layout, with page icons and each section in a box.
+- Under What to filter, you can now turn off both choices, which turns chat filtering off.
 
 ### Fixed
 - Menu rows no longer flicker under the mouse.

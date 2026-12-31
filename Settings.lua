@@ -472,7 +472,8 @@ end
 local function Pages()
 	return {
 		{ group = "Baleen" }, -- the window's own heading, not shown
-		{ key = "chat", label = L["Chat"], subtitle = L["Hide channel messages with words you pick."], build = BuildChat,
+		{ key = "chat", icon = ns.MEDIA .. "page-chat",
+		label = L["Chat"], subtitle = L["Hide channel messages with words you pick."], build = BuildChat,
 			power = {
 				name = L["Chat filtering"],
 				get = function()
@@ -482,7 +483,8 @@ local function Pages()
 					ns.db.chatOn = on and true or false
 				end,
 			} },
-		{ key = "groups", label = L["Group finder"], subtitle = L["Hide listings by playstyle in Looking For Group."],
+		{ key = "groups", icon = ns.MEDIA .. "page-groups",
+		label = L["Group finder"], subtitle = L["Hide listings by playstyle in Looking For Group."],
 			build = BuildGroups,
 			tick = function(page)
 				page:Refresh()
@@ -506,6 +508,7 @@ function Settings.Window()
 	if not win then
 		win = Kit.NewSettings({
 			name = "BaleenSettings",
+			boxes = true,
 			db = function()
 				return ns.db
 			end,
